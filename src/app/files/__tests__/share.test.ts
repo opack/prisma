@@ -32,8 +32,23 @@ describe("partage par un lien", () => {
     expect(await decodeShare(await compressed(first))).toEqual({ name: "a.prisma", text: CLAIR_SECTIONS, options: { fingerings: false } });
   });
 
+  it("un lien d'avant la 0.9.0 garde ses options, sous leurs noms d'aujourd'hui", async () => {
+    // l'espacement compact : une largeur étroite et une hauteur réduite ; « Une ligne par note » : les notes ordonnées
+    const second = { v: 2, n: "a.prisma", t: CLAIR_SECTIONS, o: { density: "compact", notePosition: "pitch" } };
+    expect((await decodeShare(await compressed(second)))!.options).toEqual({ width: "narrow", height: "reduced", notePosition: "ordered" });
+    const first = { v: 1, n: "a.prisma", t: CLAIR_SECTIONS, s: { format: 1, options: { density: "normal" } } };
+    expect((await decodeShare(await compressed(first)))!.options).toEqual({ width: "normal", height: "normal" });
+  });
+
+  it("un lien d'aujourd'hui ne lit que les noms d'aujourd'hui", async () => {
+    const sent = { name: "a.prisma", text: CLAIR_SECTIONS, options: { notePosition: "ordered" as const, height: "tight" as const } };
+    expect(await decodeShare(await encodeShare(sent))).toEqual(sent);
+    const old = { v: 3, n: "a.prisma", t: CLAIR_SECTIONS, o: { density: "compact", notePosition: "pitch" } };
+    expect((await decodeShare(await compressed(old)))!.options).toEqual({});
+  });
+
   it("une option inconnue, ou d'une valeur hors de ses choix, est laissée de côté", async () => {
-    const sent = { v: 2, n: "a.prisma", t: CLAIR_SECTIONS, o: { fingerings: "oui", chordChart: true, inconnue: 1 } };
+    const sent = { v: 3, n: "a.prisma", t: CLAIR_SECTIONS, o: { fingerings: "oui", chordChart: true, inconnue: 1 } };
     expect((await decodeShare(await compressed(sent)))!.options).toEqual({ chordChart: true });
   });
 
@@ -65,7 +80,7 @@ describe("partage par un lien", () => {
     const data = await encodeShare({ name: "a.prisma", text: CLAIR_SECTIONS, options: {} });
     expect(await decodeShare(data.slice(0, data.length / 2))).toBeNull();
     expect(await decodeShare("abc")).toBeNull();
-    expect(await decodeShare(await compressed({ v: 3, n: "a.prisma", t: CLAIR_SECTIONS }))).toBeNull();
+    expect(await decodeShare(await compressed({ v: 4, n: "a.prisma", t: CLAIR_SECTIONS }))).toBeNull();
     expect(sharedIn("#intro")).toBeNull();
   });
 

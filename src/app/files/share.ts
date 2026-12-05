@@ -10,7 +10,7 @@
  * Le fragment : du JSON compressé, aux clés d'une lettre (il n'est jamais lu tel quel) :
  * `v` la version, `n` le nom, `t` le texte, `o` les options du rendu (absentes s'il n'y en a pas).
  */
-import { parseOptions } from "../options/piece.ts";
+import { parseOptions, renamedOptions } from "../options/piece.ts";
 import type { PieceOptions } from "../options/piece.ts";
 
 /** Un morceau partagé. */
@@ -18,9 +18,11 @@ export type Shared = { name: string; text: string; options: PieceOptions };
 
 /**
  * La version de ce qu'écrit le lien. La 1 portait aussi les réglages de l'écoute, dans `s` (avec les
- * options sous `s.options`) : ses liens se lisent encore, sans eux.
+ * options sous `s.options`) : ses liens se lisent encore, sans eux. La 1 et la 2 nommaient les options
+ * d'avant la 0.9.0 : elles se lisent sous leurs noms d'aujourd'hui (voir renamedOptions).
  */
-const VERSION = 2;
+const VERSION = 3;
+const SECOND_VERSION = 2;
 const FIRST_VERSION = 1;
 const PARAM = "p";
 
@@ -78,7 +80,8 @@ export async function decodeShare(data: string): Promise<Shared | null> {
     const raw = JSON.parse(new TextDecoder().decode(await through(fromBase64(data), new DecompressionStream("deflate-raw"))));
     if (typeof raw?.t !== "string") return null;
     if (raw.v === VERSION) return { name: safeName(raw.n), text: raw.t, options: parseOptions(raw.o) };
-    if (raw.v === FIRST_VERSION) return { name: safeName(raw.n), text: raw.t, options: parseOptions(raw.s?.options) };
+    if (raw.v === SECOND_VERSION) return { name: safeName(raw.n), text: raw.t, options: parseOptions(renamedOptions(raw.o)) };
+    if (raw.v === FIRST_VERSION) return { name: safeName(raw.n), text: raw.t, options: parseOptions(renamedOptions(raw.s?.options)) };
     return null;
   } catch {
     return null;

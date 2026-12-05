@@ -13,17 +13,17 @@ describe("réglages d'un morceau", () => {
   it("se relisent tels qu'écrits", () => {
     const settings = { tempo: 72, muted: [1], options: { width: "narrow" as const, height: "reduced" as const, fingerings: false } };
     expect(parseSettings(writeSettings(settings))).toEqual(settings);
-    expect(JSON.parse(writeSettings(settings))).toEqual({ format: 1, ...settings });
+    expect(JSON.parse(writeSettings(settings))).toEqual({ format: 2, ...settings });
   });
 
   it("gardent les noms des notes de la partition, propres au morceau", () => {
     expect(parseSettings(writeSettings({ options: { scoreNames: "latin" } }))).toEqual({ options: { scoreNames: "latin" } });
-    expect(parseSettings(JSON.stringify({ format: 1, options: { scoreNames: "keyboard" } }))).toEqual({});
+    expect(parseSettings(JSON.stringify({ format: 2, options: { scoreNames: "keyboard" } }))).toEqual({});
   });
 
   it("laissent de côté ce qu'ils ne comprennent pas, et appliquent le reste", () => {
     const text = JSON.stringify({
-      format: 1,
+      format: 2,
       tempo: 999,
       muted: [2, -1, "x", 2, 0],
       options: { width: "énorme", sections: "inline", octaveStyle: "sign", metronome: true, inconnue: 1 },
@@ -34,13 +34,26 @@ describe("réglages d'un morceau", () => {
 
   it("gardent le volume de chaque partie, borné ; tous à 0, rien à retenir", () => {
     expect(parseSettings(writeSettings({ volumes: [3, 0, -6] }))).toEqual({ volumes: [3, 0, -6] });
-    expect(parseSettings(JSON.stringify({ format: 1, volumes: [20, "x", -40, 1.5] }))).toEqual({ volumes: [6, 0, -12, 0] });
+    expect(parseSettings(JSON.stringify({ format: 2, volumes: [20, "x", -40, 1.5] }))).toEqual({ volumes: [6, 0, -12, 0] });
     expect(isEmpty({ volumes: [0, 0] })).toBe(true);
-    expect(JSON.parse(writeSettings({ volumes: [0, 0] }))).toEqual({ format: 1 });
+    expect(JSON.parse(writeSettings({ volumes: [0, 0] }))).toEqual({ format: 2 });
+  });
+
+  it("d'avant la 0.9.0, gardent leurs options sous leurs noms d'aujourd'hui", () => {
+    const first = JSON.stringify({ format: 1, tempo: 72, options: { density: "compact", notePosition: "pitch", fingerings: false } });
+    expect(parseSettings(first)).toEqual({
+      tempo: 72,
+      options: { width: "narrow", height: "reduced", notePosition: "ordered", fingerings: false },
+    });
+    expect(parseSettings(JSON.stringify({ format: 1, options: { density: "normal" } }))).toEqual({
+      options: { width: "normal", height: "normal" },
+    });
+    // la version 2 ne lit que les noms d'aujourd'hui
+    expect(parseSettings(JSON.stringify({ format: 2, options: { density: "compact", notePosition: "pitch" } }))).toEqual({});
   });
 
   it("refusent une autre version du format, en le disant", () => {
-    expect(() => parseSettings(JSON.stringify({ format: 2 }))).toThrow(/version 2/);
+    expect(() => parseSettings(JSON.stringify({ format: 3 }))).toThrow(/version 3/);
     expect(() => parseSettings("pas du json")).toThrow();
   });
 
