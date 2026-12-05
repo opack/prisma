@@ -136,15 +136,15 @@ export const RULER_DETAILS: Option<RenderOptions["rulerDetail"]>[] = [
   },
 ];
 
-export const DENSITIES: Option<RenderOptions["density"]>[] = [
-  { value: "normal", label: "Normal", hint: "des cases larges, plus lisibles" },
-  { value: "compact", label: "Compact", hint: "des cases serrées, pour les partitions chargées" },
+export const WIDTHS: Option<RenderOptions["width"]>[] = [
+  { value: "normal", label: "Normale", hint: "des cases larges, plus lisibles" },
+  { value: "narrow", label: "Étroite", hint: "des cases étroites : plus de mesures sur une ligne" },
 ];
 
-export const ROW_HEIGHTS: Option<RenderOptions["rowHeight"]>[] = [
-  { value: "normal", label: "Normale", hint: "des lignes de notes à leur hauteur d'origine" },
-  { value: "reduced", label: "Réduite", hint: "des lignes un peu moins hautes" },
-  { value: "tight", label: "Serrée", hint: "des lignes au plus serré, pour les couloirs aux nombreuses lignes" },
+export const HEIGHTS: Option<RenderOptions["height"]>[] = [
+  { value: "normal", label: "Normale", hint: "des lignes de notes et des écarts entre les lignes de la partition, à l'aise" },
+  { value: "reduced", label: "Réduite", hint: "des lignes de notes moins hautes, des lignes de la partition plus proches" },
+  { value: "tight", label: "Serrée", hint: "au plus serré, pour les couloirs aux nombreuses lignes" },
 ];
 
 export const CLICK_LEVELS: { value: ClickLevel; label: string; hint: string }[] = [
@@ -170,8 +170,8 @@ export const DESCRIBE: Record<PieceKey, (renderOptions: RenderOptions) => string
   octavePosition: (renderOptions) => labelOf(OCTAVE_POSITIONS, renderOptions.octavePosition),
   octaveStyle: (renderOptions) => labelOf(OCTAVE_SYMBOLS, renderOptions.octaveStyle),
   laneColors: (renderOptions) => labelOf(COLORS, renderOptions.laneColors),
-  density: (renderOptions) => labelOf(DENSITIES, renderOptions.density),
-  rowHeight: (renderOptions) => labelOf(ROW_HEIGHTS, renderOptions.rowHeight),
+  width: (renderOptions) => labelOf(WIDTHS, renderOptions.width),
+  height: (renderOptions) => labelOf(HEIGHTS, renderOptions.height),
   rulerDetail: (renderOptions) => labelOf(RULER_DETAILS, renderOptions.rulerDetail),
   notePosition: (renderOptions) => labelOf(NOTE_POSITIONS, renderOptions.notePosition),
   holdReminders: (renderOptions) => (renderOptions.holdReminders ? "rappelée" : "trait seul"),

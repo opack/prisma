@@ -29,7 +29,7 @@ export const CONTENT_W = PAGE.w - 2 * PAGE.marginX;
 
 export const METRICS = {
   cell: 5.2, // largeur naturelle d'une case
-  compactCell: 4.1, // largeur d'une case en espacement compact (élargie là où un « 12 » ne tient pas)
+  narrowCell: 4.1, // largeur d'une case étroite (élargie là où un « 12 » ne tient pas)
   prefix: 7, // colonne des numéros d'octave
   beatSep: 0.8,
   barSep: 1.6,
@@ -43,9 +43,6 @@ export const METRICS = {
   partGap: 5, // espace entre deux parties
   systemGap: 6.5,
   sectionGap: 5, // espace en plus avant une nouvelle section
-  compactRowH: 4, // espacement compact : des lignes de notes moins hautes
-  compactSystemGap: 3.5, // et les systèmes plus serrés
-  compactSectionGap: 2.5,
   sectionSep: 5.2, // sections à la suite : un blanc d'une case entre la fin d'une section et la suivante, sur la même ligne
   headerH: 17, // titre, en première page
   subtitleH: 5, // place en plus pour un sous-titre
@@ -94,6 +91,15 @@ const lyricExtra = (sys: System, anchor: number, cellW: number) =>
 
 /** Affichage des accords : leur nom, leurs notes Prisma empilées, les deux, ou leur nom et leur grille de guitare. */
 export type ChordStyle = "name" | "notes" | "both" | "grid";
+
+/** La hauteur de la partition : normale, réduite ou serrée. */
+export type Height = "normal" | "reduced" | "tight";
+/** Pour chaque hauteur : celle d'une ligne de notes, l'écart entre deux systèmes, et en plus avant une nouvelle section. */
+export const HEIGHTS: Record<Height, { rowH: number; systemGap: number; sectionGap: number }> = {
+  normal: { rowH: METRICS.rowH, systemGap: METRICS.systemGap, sectionGap: METRICS.sectionGap },
+  reduced: { rowH: 4, systemGap: 3.5, sectionGap: 2.5 },
+  tight: { rowH: 3.2, systemGap: 2.5, sectionGap: 2 },
+};
 /** Le nom des accords : en notation Prisma (« 10:m »), ou en anglais (« Am »). */
 export type ChordNames = "prisma" | "english";
 
@@ -275,7 +281,7 @@ export type PlacedSystem = {
   /** Place de chaque partie : du haut de ses lignes au bas de sa dernière portée (pédale exclue). */
   parts: { top: number; bottom: number; first: number; last: number; name?: string }[];
   height: number;
-  /** Hauteur d'une ligne de notes (moindre en espacement compact). */
+  /** Hauteur d'une ligne de notes (selon la hauteur choisie). */
   rowH: number;
   /** Abscisse de chaque colonne (case ou séparateur), depuis le bord gauche de la page. */
   xs: number[];
@@ -499,18 +505,18 @@ export function chordChart(score: Score, names: ChordNames, top: number) {
 }
 
 /**
- * compact : cases plus étroites, donc plus de mesures par ligne ; chords : affichage des
+ * narrow : cases plus étroites, donc plus de mesures par ligne ; height : hauteur des lignes de
+ * notes et écart entre les systèmes ; chords : affichage des
  * accords ; align : notes alignées, une note rejouée gardant sa ligne, ou une ligne par note (voir layout) ; reminders : rappel, en début
  * de système, de la note tenue depuis le système précédent ; inlineSections : une nouvelle section
  * suit sur la même ligne, séparée par un blanc, au lieu de commencer une ligne ; detail : règle
- * détaillée, chaque temps découpé jusqu'à ce niveau même sans attaque (voir beatGrids) ; rowScale :
- * hauteur des lignes de notes, par rapport à celle de l'espacement (1 : telle quelle).
+ * détaillée, chaque temps découpé jusqu'à ce niveau même sans attaque (voir beatGrids).
  */
 export function engrave(
   score: Score,
   {
-    compact = false,
-    rowScale = 1,
+    narrow = false,
+    height = "normal" as Height,
     chords = "both" as ChordStyle,
     chordNames = "prisma" as ChordNames,
     chart = false,
@@ -521,8 +527,8 @@ export function engrave(
     qrModules = undefined as number | undefined,
   } = {},
 ): Page[] {
-  const cellW = compact ? METRICS.compactCell : METRICS.cell;
-  const rowH = (compact ? METRICS.compactRowH : METRICS.rowH) * rowScale;
+  const cellW = narrow ? METRICS.narrowCell : METRICS.cell;
+  const { rowH, systemGap, sectionGap } = HEIGHTS[height];
   const systems = layout(score, {
     width: CONTENT_W,
     prefix: METRICS.prefix,
@@ -567,9 +573,9 @@ export function engrave(
   const bottom = PAGE.h - PAGE.marginBottom;
   let lastStretch: number | undefined;
   systems.forEach((sys, index) => {
-    const height = systemHeight(sys, chords, rowH);
-    if (sys.section && page.systems.length) y += compact ? METRICS.compactSectionGap : METRICS.sectionGap;
-    if (y + height > bottom && page.systems.length) {
+    const sysH = systemHeight(sys, chords, rowH);
+    if (sys.section && page.systems.length) y += sectionGap;
+    if (y + sysH > bottom && page.systems.length) {
       pages.push(page);
       page = { index: pages.length, systems: [], header: false, order };
       y = PAGE.marginTop + orderH;
@@ -579,7 +585,7 @@ export function engrave(
     const placed = place(sys, index === systems.length - 1, y, cellW, chords, chordNames, prev, reminders, rowH);
     lastStretch = placed.stretch;
     page.systems.push(placed);
-    y += height + (compact ? METRICS.compactSystemGap : METRICS.systemGap);
+    y += sysH + systemGap;
   });
   // le cartouche du QR code, après le dernier système, centré : sur une nouvelle page s'il n'y tient plus, jamais rétréci
   if (qrModules) {

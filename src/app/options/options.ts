@@ -1,7 +1,7 @@
 /** Options de rendu et d'écoute, choisies dans le panneau « Options » et gardées dans le navigateur. */
 import type { LaneColors } from "../score/colors.ts";
 import type { SourceColors } from "../editor/sourceColors.ts";
-import type { ChordNames, ChordStyle } from "../score/engrave.ts";
+import type { ChordNames, ChordStyle, Height } from "../score/engrave.ts";
 import type { SimileDisplay } from "../playback/pedal.ts";
 import { CLICK_SOUNDS, DEFAULT_CLICK_SOUNDS } from "../playback/metronome.ts";
 import type { ClickSounds } from "../playback/metronome.ts";
@@ -21,10 +21,7 @@ export const engravedNames = (scoreNames: ScoreNames): NoteNames => (scoreNames 
 export type OctaveStyle = "arrow" | "sign" | "triangle";
 export type OctavePosition = "top" | "center";
 export type NotePosition = "top" | "center" | "aligned" | "pitch" | "fixed";
-export type Density = "normal" | "compact";
-export type RowHeight = "normal" | "reduced" | "tight";
-/** La hauteur d'une ligne de notes, par rapport à celle de l'espacement choisi. */
-export const ROW_SCALES: Record<RowHeight, number> = { normal: 1, reduced: 0.85, tight: 0.7 };
+export type Width = "normal" | "narrow";
 
 export type RenderOptions = {
   /** Marque des octaves : flèche (↑1), signe (+1) ou triangle (▲1). */
@@ -40,10 +37,10 @@ export type RenderOptions = {
    * une ligne par hauteur (une note garde sa ligne dans tout le système).
    */
   notePosition: NotePosition;
-  /** Espacement des cases : normal, ou compact pour gagner de la place sur les partitions chargées. */
-  density: Density;
-  /** Hauteur des lignes de notes : normale, réduite ou serrée, pour qu'un couloir aux nombreuses lignes prenne moins de place. */
-  rowHeight: RowHeight;
+  /** Largeur : des cases normales, ou étroites pour mettre plus de mesures sur une ligne. */
+  width: Width;
+  /** Hauteur : des lignes de notes et des écarts entre systèmes normaux, réduits ou serrés. */
+  height: Height;
   /** La règle : les cases écrites, ou chaque temps découpé jusqu'au premier ou au second découpage, même sans attaque. */
   rulerDetail: RulerDetail;
   /** Graver les doigtés : les masquer allège la page sans toucher au fichier. */
@@ -93,8 +90,8 @@ export const DEFAULT_OPTIONS: RenderOptions = {
   octavePosition: "top",
   autoEngrave: false,
   notePosition: "top",
-  density: "normal",
-  rowHeight: "normal",
+  width: "normal",
+  height: "normal",
   rulerDetail: "written",
   fingerings: true,
   namesEverySystem: false,
@@ -176,10 +173,8 @@ export const CLICK_GRIDS: { value: ClickGrid; label: string; hint: string }[] = 
   { value: "beats", label: "Temps et divisions", hint: "une grille régulière, quelles que soient les cases écrites" },
 ];
 
-export const DENSITIES: { value: Density; label: string }[] = [
-  { value: "normal", label: "Normal" },
-  { value: "compact", label: "Compact" },
-];
+const WIDTHS: Width[] = ["normal", "narrow"];
+const HEIGHTS: Height[] = ["normal", "reduced", "tight"];
 
 const KEY = "prisma:options";
 
@@ -195,8 +190,8 @@ export function loadOptions(stored?: string | null): RenderOptions {
     const notePosition = NOTE_POSITIONS.some((choice) => choice.value === raw.notePosition)
       ? raw.notePosition
       : DEFAULT_OPTIONS.notePosition;
-    const density = DENSITIES.some((choice) => choice.value === raw.density) ? raw.density : DEFAULT_OPTIONS.density;
-    const rowHeight = raw.rowHeight in ROW_SCALES ? raw.rowHeight : DEFAULT_OPTIONS.rowHeight;
+    const width = WIDTHS.includes(raw.width) ? raw.width : DEFAULT_OPTIONS.width;
+    const height = HEIGHTS.includes(raw.height) ? raw.height : DEFAULT_OPTIONS.height;
     const rulerDetail = RULER_DETAILS.includes(raw.rulerDetail) ? raw.rulerDetail : DEFAULT_OPTIONS.rulerDetail;
     const fingerings = typeof raw.fingerings === "boolean" ? raw.fingerings : DEFAULT_OPTIONS.fingerings;
     const namesEverySystem = typeof raw.namesEverySystem === "boolean" ? raw.namesEverySystem : DEFAULT_OPTIONS.namesEverySystem;
@@ -231,8 +226,8 @@ export function loadOptions(stored?: string | null): RenderOptions {
       octavePosition,
       autoEngrave,
       notePosition,
-      density,
-      rowHeight,
+      width,
+      height,
       rulerDetail,
       fingerings,
       namesEverySystem,

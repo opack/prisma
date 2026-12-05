@@ -6,15 +6,15 @@ import { DEFAULT_WIDTH, importMusicXml, parsePrisma, writePrisma } from "../../c
 import type { Score } from "../../core/index.ts";
 import { engrave } from "./engrave.ts";
 import type { Page } from "./engrave.ts";
-import { ROW_SCALES, alignOf } from "../options/options.ts";
+import { alignOf } from "../options/options.ts";
 import type { RenderOptions } from "../options/options.ts";
 import { withSimile } from "../playback/pedal.ts";
 
 /** Les options qui changent la gravure (les autres ne changent que le dessin des pages). */
 export type EngraveOptions = Pick<
   RenderOptions,
-  | "density"
-  | "rowHeight"
+  | "width"
+  | "height"
   | "fingerings"
   | "chords"
   | "chordNames"
@@ -26,8 +26,8 @@ export type EngraveOptions = Pick<
   | "rulerDetail"
 >;
 export const engraveOptions = (renderOptions: RenderOptions): EngraveOptions => ({
-  density: renderOptions.density,
-  rowHeight: renderOptions.rowHeight,
+  width: renderOptions.width,
+  height: renderOptions.height,
   fingerings: renderOptions.fingerings,
   chords: renderOptions.chords,
   chordNames: renderOptions.chordNames,
@@ -45,8 +45,8 @@ export function engravePages(score: Score, options: EngraveOptions, qrModules?: 
   const plain = options.fingerings ? score : { ...score, notes: score.notes.map(({ finger: _, ...note }) => note) };
   // « Ped. simile » : les pédales qu'il demande, gravées comme les autres ou atténuées, ou la mention seule
   return engrave(withSimile(plain, options.simile), {
-    compact: options.density === "compact",
-    rowScale: ROW_SCALES[options.rowHeight],
+    narrow: options.width === "narrow",
+    height: options.height,
     chords: options.chords,
     chordNames: options.chordNames,
     chart: options.chordChart,

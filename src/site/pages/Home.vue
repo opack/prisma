@@ -170,7 +170,7 @@ const backToTop = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduce
             places. Quand on finit l'une, l'autre est déjà là, et la ligne jouée laisse place à celle d'après, reprises comprises : ni page
             à tourner, ni défilement.
           </li>
-          <li>Et quand la lecture devient facile : doigtés masqués, couleurs neutres, espacement compact.</li>
+          <li>Et quand la lecture devient facile : doigtés masqués, couleurs neutres, cases étroites, lignes serrées.</li>
         </ul>
         <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Essayer trois réglages">
           <span :class="TRY_LABEL">Couleurs</span>

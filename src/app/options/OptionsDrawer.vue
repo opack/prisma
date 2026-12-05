@@ -17,8 +17,8 @@ import {
   SCORE_NAMES,
   CLICK_LEVELS,
   COLORS,
-  DENSITIES,
-  ROW_HEIGHTS,
+  WIDTHS,
+  HEIGHTS,
   NOTE_NAMES,
   NOTE_POSITIONS,
   OCTAVE_POSITIONS,
@@ -252,8 +252,8 @@ const defineAll = () => settings.setPieceOptions(Object.fromEntries(PIECE_KEYS.m
       </template>
 
       <template v-else-if="tab === 'notes'">
-        <OptionChoice id="density" v-model="values.density" label="Espacement" :options="DENSITIES" piece-key="density" />
-        <OptionChoice id="row-height" v-model="values.rowHeight" label="Lignes" :options="ROW_HEIGHTS" piece-key="rowHeight" />
+        <OptionChoice id="width" v-model="values.width" label="Largeur" :options="WIDTHS" piece-key="width" />
+        <OptionChoice id="height" v-model="values.height" label="Hauteur" :options="HEIGHTS" piece-key="height" />
         <OptionChoice
           id="note-position"
           v-model="values.notePosition"

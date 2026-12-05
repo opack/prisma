@@ -263,8 +263,8 @@ const PARTS = {
         </Loss>
         <Loss what="La compacité">
           Une portée dense tient en peu de place ; Prisma écrit une ligne par note jouée ensemble, et un accord de quatre notes prend quatre
-          lignes. Les réglages de mise en page (l'espacement compact, les sections à la suite) réduisent beaucoup l'écart : souvent une page
-          de plus sur une partition de six, parfois aucune.
+          lignes. Les réglages de mise en page (cases étroites, hauteur réduite, sections à la suite) réduisent beaucoup l'écart : souvent
+          une page de plus sur une partition de six, parfois aucune.
         </Loss>
       </dl>
     </Section>

@@ -7,11 +7,11 @@ describe("réglages d'un morceau", () => {
   });
 
   it("gardent une option égale à la générale : le rendu suit la partition d'un ordinateur à l'autre", () => {
-    expect(parseSettings(writeSettings({ options: { density: "normal" } }))).toEqual({ options: { density: "normal" } });
+    expect(parseSettings(writeSettings({ options: { width: "normal" } }))).toEqual({ options: { width: "normal" } });
   });
 
   it("se relisent tels qu'écrits", () => {
-    const settings = { tempo: 72, muted: [1], options: { density: "compact" as const, fingerings: false } };
+    const settings = { tempo: 72, muted: [1], options: { width: "narrow" as const, height: "reduced" as const, fingerings: false } };
     expect(parseSettings(writeSettings(settings))).toEqual(settings);
     expect(JSON.parse(writeSettings(settings))).toEqual({ format: 1, ...settings });
   });
@@ -26,7 +26,7 @@ describe("réglages d'un morceau", () => {
       format: 1,
       tempo: 999,
       muted: [2, -1, "x", 2, 0],
-      options: { density: "énorme", sections: "inline", octaveStyle: "sign", metronome: true, inconnue: 1 },
+      options: { width: "énorme", sections: "inline", octaveStyle: "sign", metronome: true, inconnue: 1 },
     });
     // tempo hors limites, portée négative, valeur inconnue, option qui n'est pas du rendu : écartés
     expect(parseSettings(text)).toEqual({ muted: [0, 2], options: { sections: "inline", octaveStyle: "sign" } });

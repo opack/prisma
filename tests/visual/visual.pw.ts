@@ -711,10 +711,10 @@ test("app avis", async ({ page }) => {
 // la gravure : un petit corpus, à plusieurs réglages, et à l'impression
 const ENGRAVINGS: [string, string, Record<string, unknown>?][] = [
   ["gymnopedie", GYMNOPEDIE],
-  ["gymnopedie-compact", GYMNOPEDIE, { density: "compact", laneColors: "none" }],
+  ["gymnopedie-compact", GYMNOPEDIE, { width: "narrow", height: "reduced", laneColors: "none" }],
   ["clair-une-ligne-par-note", CLAIR_SECTIONS, { notePosition: "pitch", sections: "inline" }],
   ["clair-une-ligne-par-hauteur", CLAIR_SECTIONS, { notePosition: "fixed", sections: "inline" }],
-  ["clair-lignes-serrees", CLAIR_SECTIONS, { notePosition: "fixed", sections: "inline", rowHeight: "tight" }],
+  ["clair-lignes-serrees", CLAIR_SECTIONS, { notePosition: "fixed", sections: "inline", height: "tight" }],
   ["greensleeves-grilles", GREENSLEEVES_CHORDS, { chords: "grid", chordChart: true }],
   ["techniques", TECHNIQUES],
   ["clair-qr-code", CLAIR_SECTIONS, { qrCode: true }],

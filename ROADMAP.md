@@ -98,7 +98,7 @@
 - Noms des notes de la partition (option, onglet Partition, réglable par morceau) : la tonalité en tête en Prisma (par défaut), en do ré mi ou en anglais, et le nom de la note à vide de chaque corde (aucun en Prisma : il se lirait comme une case) ; l'option « Noms des notes » de l'onglet Édition ne vaut plus que pour l'éditeur.
 - L'onglet « Octaves » des options devient « Couloirs », la notion commune aux octaves et aux cordes ; l'option des couleurs s'enregistre sous `laneColors`.
 - Place des notes, « Une ligne par hauteur » : dans chaque couloir d'octave d'un système, une ligne par hauteur jouée, de l'aiguë à la grave ; une note garde sa ligne d'un bout à l'autre du système, et une hauteur absente n'en prend pas (gravure seulement, le texte .prisma ne change pas).
-- Hauteur des lignes de notes (option « Lignes », onglet Notes) : normale, réduite (85 %) ou serrée (70 %), par rapport à celle de l'espacement ; les chiffres gardent leur taille.
+- Largeur et hauteur de la partition (onglet Notes), à la place de l'Espacement : la Largeur (normale, étroite) ne règle que la largeur des cases ; la Hauteur (normale, réduite, serrée) règle la hauteur des lignes de notes (4,5, 4 et 3,2 mm) et l'écart entre les systèmes, les chiffres gardant leur taille. L'ancien « Compact » est la largeur étroite et la hauteur réduite.
 
 ## À faire
 
