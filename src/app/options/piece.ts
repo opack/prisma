@@ -25,6 +25,7 @@ export const PIECE_KEYS = [
   "octaveStyle",
   "laneColors",
   "density",
+  "rowHeight",
   "rulerDetail",
   "notePosition",
   "holdReminders",

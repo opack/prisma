@@ -103,3 +103,12 @@ describe("le cartouche du QR code, en fin de partition", () => {
     expect(withCard[1].qrCard!.y + withCard[1].qrCard!.h).toBeLessThanOrEqual(PAGE.h - PAGE.marginBottom);
   });
 });
+
+describe("la hauteur des lignes de notes", () => {
+  it("suit le réglage, par rapport à l'espacement, et raccourcit d'autant le système", () => {
+    const tight = engrave(parsePrisma(piece), { rowScale: 0.7 })[0].systems[0];
+    expect(tight.rowH).toBeCloseTo(METRICS.rowH * 0.7);
+    expect(engrave(parsePrisma(piece), { compact: true, rowScale: 0.7 })[0].systems[0].rowH).toBeCloseTo(METRICS.compactRowH * 0.7);
+    expect(tight.height).toBeCloseTo(placed.height - METRICS.rowH * 0.3);
+  });
+});

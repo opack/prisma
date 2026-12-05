@@ -115,6 +115,11 @@ export const NOTE_POSITIONS: Option<RenderOptions["notePosition"]>[] = [
     label: "Une ligne par note",
     hint: "alignées, et deux notes d'une même mesure sur deux lignes, l'aiguë au-dessus : le dessin des arpèges et de la mélodie",
   },
+  {
+    value: "fixed",
+    label: "Une ligne par hauteur",
+    hint: "chaque note garde sa ligne dans tout le système, l'aiguë au-dessus : un 1 est toujours sous un 3",
+  },
 ];
 
 export const RULER_DETAILS: Option<RenderOptions["rulerDetail"]>[] = [
@@ -134,6 +139,12 @@ export const RULER_DETAILS: Option<RenderOptions["rulerDetail"]>[] = [
 export const DENSITIES: Option<RenderOptions["density"]>[] = [
   { value: "normal", label: "Normal", hint: "des cases larges, plus lisibles" },
   { value: "compact", label: "Compact", hint: "des cases serrées, pour les partitions chargées" },
+];
+
+export const ROW_HEIGHTS: Option<RenderOptions["rowHeight"]>[] = [
+  { value: "normal", label: "Normale", hint: "des lignes de notes à leur hauteur d'origine" },
+  { value: "reduced", label: "Réduite", hint: "des lignes un peu moins hautes" },
+  { value: "tight", label: "Serrée", hint: "des lignes au plus serré, pour les couloirs aux nombreuses lignes" },
 ];
 
 export const CLICK_LEVELS: { value: ClickLevel; label: string; hint: string }[] = [
@@ -160,6 +171,7 @@ export const DESCRIBE: Record<PieceKey, (renderOptions: RenderOptions) => string
   octaveStyle: (renderOptions) => labelOf(OCTAVE_SYMBOLS, renderOptions.octaveStyle),
   laneColors: (renderOptions) => labelOf(COLORS, renderOptions.laneColors),
   density: (renderOptions) => labelOf(DENSITIES, renderOptions.density),
+  rowHeight: (renderOptions) => labelOf(ROW_HEIGHTS, renderOptions.rowHeight),
   rulerDetail: (renderOptions) => labelOf(RULER_DETAILS, renderOptions.rulerDetail),
   notePosition: (renderOptions) => labelOf(NOTE_POSITIONS, renderOptions.notePosition),
   holdReminders: (renderOptions) => (renderOptions.holdReminders ? "rappelée" : "trait seul"),

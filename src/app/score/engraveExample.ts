@@ -3,7 +3,7 @@
  * mise en page seules (sans pédales déduites d'un « Ped. simile », ni récapitulatif des grilles), ou
  * l'erreur qui l'empêche.
  */
-import { alignOf } from "../options/options.ts";
+import { ROW_SCALES, alignOf } from "../options/options.ts";
 import type { RenderOptions } from "../options/options.ts";
 import { engrave } from "./engrave.ts";
 import type { Page } from "./engrave.ts";
@@ -17,6 +17,7 @@ export function engraveExample(
     return {
       pages: engrave(parsePrisma(text), {
         compact: options.density === "compact",
+        rowScale: ROW_SCALES[options.rowHeight],
         chords: options.chords,
         chordNames: options.chordNames,
         align: alignOf(options.notePosition),

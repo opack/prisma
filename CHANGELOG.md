@@ -2,6 +2,11 @@
 
 Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en haut.
 
+## 0.9.0 — 5 décembre 2026
+
+- Options › Notes › Position : « Une ligne par hauteur » donne à chaque note jouée dans une ligne de la partition sa propre ligne, de la plus aiguë à la plus grave. Un 1 reste ainsi à la même hauteur d'un bout à l'autre de la ligne, toujours sous le 3 ; les notes absentes ne prennent pas de place.
+- Options › Notes › Lignes : la hauteur des lignes de notes, normale, réduite ou serrée, pour qu'une partition aux nombreuses lignes tienne en moins de place.
+
 ## 0.8.3 — 27 novembre 2026
 
 - Le lien de partage et son QR code ne portent plus que la partition : le tempo est celui écrit sur la partition, et vos réglages d'écoute (tempo choisi, portées muettes, instruments, volumes) restent chez vous. Le QR code ne change donc plus quand vous les modifiez.

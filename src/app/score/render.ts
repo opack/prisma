@@ -6,7 +6,7 @@ import { DEFAULT_WIDTH, importMusicXml, parsePrisma, writePrisma } from "../../c
 import type { Score } from "../../core/index.ts";
 import { engrave } from "./engrave.ts";
 import type { Page } from "./engrave.ts";
-import { alignOf } from "../options/options.ts";
+import { ROW_SCALES, alignOf } from "../options/options.ts";
 import type { RenderOptions } from "../options/options.ts";
 import { withSimile } from "../playback/pedal.ts";
 
@@ -14,6 +14,7 @@ import { withSimile } from "../playback/pedal.ts";
 export type EngraveOptions = Pick<
   RenderOptions,
   | "density"
+  | "rowHeight"
   | "fingerings"
   | "chords"
   | "chordNames"
@@ -26,6 +27,7 @@ export type EngraveOptions = Pick<
 >;
 export const engraveOptions = (renderOptions: RenderOptions): EngraveOptions => ({
   density: renderOptions.density,
+  rowHeight: renderOptions.rowHeight,
   fingerings: renderOptions.fingerings,
   chords: renderOptions.chords,
   chordNames: renderOptions.chordNames,
@@ -44,6 +46,7 @@ export function engravePages(score: Score, options: EngraveOptions, qrModules?: 
   // « Ped. simile » : les pédales qu'il demande, gravées comme les autres ou atténuées, ou la mention seule
   return engrave(withSimile(plain, options.simile), {
     compact: options.density === "compact",
+    rowScale: ROW_SCALES[options.rowHeight],
     chords: options.chords,
     chordNames: options.chordNames,
     chart: options.chordChart,

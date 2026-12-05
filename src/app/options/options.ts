@@ -20,8 +20,11 @@ export const engravedNames = (scoreNames: ScoreNames): NoteNames => (scoreNames 
 
 export type OctaveStyle = "arrow" | "sign" | "triangle";
 export type OctavePosition = "top" | "center";
-export type NotePosition = "top" | "center" | "aligned" | "pitch";
+export type NotePosition = "top" | "center" | "aligned" | "pitch" | "fixed";
 export type Density = "normal" | "compact";
+export type RowHeight = "normal" | "reduced" | "tight";
+/** La hauteur d'une ligne de notes, par rapport à celle de l'espacement choisi. */
+export const ROW_SCALES: Record<RowHeight, number> = { normal: 1, reduced: 0.85, tight: 0.7 };
 
 export type RenderOptions = {
   /** Marque des octaves : flèche (↑1), signe (+1) ou triangle (▲1). */
@@ -33,11 +36,14 @@ export type RenderOptions = {
   /**
    * Place des notes dans un couloir d'octave : en haut, chaque bloc centré verticalement,
    * alignées (une note rejouée garde sa ligne, pour suivre des yeux une note qui revient), ou une
-   * ligne par note (de plus, deux notes d'une même mesure sur deux lignes : le dessin de la mélodie).
+   * ligne par note (de plus, deux notes d'une même mesure sur deux lignes : le dessin de la mélodie), ou
+   * une ligne par hauteur (une note garde sa ligne dans tout le système).
    */
   notePosition: NotePosition;
   /** Espacement des cases : normal, ou compact pour gagner de la place sur les partitions chargées. */
   density: Density;
+  /** Hauteur des lignes de notes : normale, réduite ou serrée, pour qu'un couloir aux nombreuses lignes prenne moins de place. */
+  rowHeight: RowHeight;
   /** La règle : les cases écrites, ou chaque temps découpé jusqu'au premier ou au second découpage, même sans attaque. */
   rulerDetail: RulerDetail;
   /** Graver les doigtés : les masquer allège la page sans toucher au fichier. */
@@ -88,6 +94,7 @@ export const DEFAULT_OPTIONS: RenderOptions = {
   autoEngrave: false,
   notePosition: "top",
   density: "normal",
+  rowHeight: "normal",
   rulerDetail: "written",
   fingerings: true,
   namesEverySystem: false,
@@ -124,13 +131,14 @@ export const OCTAVE_POSITIONS: { value: OctavePosition; label: string }[] = [
 
 /** Les notes alignées à la gravure, selon la place des notes choisie. */
 export const alignOf = (position: NotePosition): Align | undefined =>
-  position === "aligned" ? "replayed" : position === "pitch" ? "pitch" : undefined;
+  position === "aligned" ? "replayed" : position === "pitch" || position === "fixed" ? position : undefined;
 
 export const NOTE_POSITIONS: { value: NotePosition; label: string }[] = [
   { value: "top", label: "En haut" },
   { value: "center", label: "Centrées" },
   { value: "aligned", label: "Alignées" },
   { value: "pitch", label: "Une ligne par note" },
+  { value: "fixed", label: "Une ligne par hauteur" },
 ];
 
 export const LANE_COLORS: { value: LaneColors; label: string }[] = [
@@ -188,6 +196,7 @@ export function loadOptions(stored?: string | null): RenderOptions {
       ? raw.notePosition
       : DEFAULT_OPTIONS.notePosition;
     const density = DENSITIES.some((choice) => choice.value === raw.density) ? raw.density : DEFAULT_OPTIONS.density;
+    const rowHeight = raw.rowHeight in ROW_SCALES ? raw.rowHeight : DEFAULT_OPTIONS.rowHeight;
     const rulerDetail = RULER_DETAILS.includes(raw.rulerDetail) ? raw.rulerDetail : DEFAULT_OPTIONS.rulerDetail;
     const fingerings = typeof raw.fingerings === "boolean" ? raw.fingerings : DEFAULT_OPTIONS.fingerings;
     const namesEverySystem = typeof raw.namesEverySystem === "boolean" ? raw.namesEverySystem : DEFAULT_OPTIONS.namesEverySystem;
@@ -223,6 +232,7 @@ export function loadOptions(stored?: string | null): RenderOptions {
       autoEngrave,
       notePosition,
       density,
+      rowHeight,
       rulerDetail,
       fingerings,
       namesEverySystem,

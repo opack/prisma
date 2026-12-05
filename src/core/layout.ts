@@ -49,7 +49,8 @@ export type Metrics = {
    * Notes alignées (gravure seulement) : une note rejouée ou qui revient garde la ligne
    * de la précédente, au lieu de remonter en haut de son couloir (replayed) ; de plus, deux
    * notes jouées dans une même mesure ne partagent jamais une ligne, l'aiguë au-dessus (pitch) :
-   * une ligne par note, qui dessine la mélodie et les arpèges.
+   * une ligne par note, qui dessine la mélodie et les arpèges ; ou une ligne par hauteur jouée dans le
+   * système (fixed) : une note a la même ligne d'un bout à l'autre du système, l'aiguë au-dessus.
    */
   align?: Align;
   /**
@@ -71,7 +72,7 @@ export type Metrics = {
  */
 export type RulerDetail = "written" | "division" | "subdivision";
 
-export type Align = "replayed" | "pitch";
+export type Align = "replayed" | "pitch" | "fixed";
 
 export type Column =
   | { kind: "anchor"; t: number; label: string; beatIndex: number; cellIndex: number; cellCount: number }
@@ -438,6 +439,11 @@ function groups(notes: Note[], t0: number, align?: Align, barOf?: (tick: number)
     const startOf = (note: Note) => Math.max(note.start, t0);
     const sorted = [...list].sort((first, second) => startOf(first) - startOf(second) || second.midi - first.midi);
     const group: Group = { staff: sorted[0].staff, octave: octaveOf(sorted[0].midi), lanes: [], blocks: [] };
+    if (align === "fixed") {
+      group.lanes = fixedLanes(list, group.staff, group.octave);
+      out.push(group);
+      continue;
+    }
     if (align) {
       group.lanes = alignedLanes(list, t0, group.staff, group.octave, align === "pitch" ? barOf : undefined);
       out.push(group);
@@ -469,6 +475,19 @@ function groups(notes: Note[], t0: number, align?: Align, barOf?: (tick: number)
     out.push(group);
   }
   return out.sort((first, second) => second.octave - first.octave);
+}
+
+/**
+ * Lignes d'un couloir, une par hauteur jouée dans le système, de l'aiguë à la grave : une hauteur
+ * garde sa ligne d'un bout à l'autre du système, et les hauteurs absentes n'en prennent pas.
+ */
+function fixedLanes(list: Note[], staff: Staff, octave: number): Lane[] {
+  const pitches = [...new Set(list.map((note) => note.midi))].sort((first, second) => second - first);
+  return pitches.map((midi) => ({
+    staff,
+    octave,
+    notes: list.filter((note) => note.midi === midi).sort((first, second) => first.start - second.start),
+  }));
 }
 
 /** Silence le plus long entre deux notes de même hauteur qui restent sur la même ligne (notes alignées). */

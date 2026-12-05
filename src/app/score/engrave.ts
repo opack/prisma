@@ -503,12 +503,14 @@ export function chordChart(score: Score, names: ChordNames, top: number) {
  * accords ; align : notes alignées, une note rejouée gardant sa ligne, ou une ligne par note (voir layout) ; reminders : rappel, en début
  * de système, de la note tenue depuis le système précédent ; inlineSections : une nouvelle section
  * suit sur la même ligne, séparée par un blanc, au lieu de commencer une ligne ; detail : règle
- * détaillée, chaque temps découpé jusqu'à ce niveau même sans attaque (voir beatGrids).
+ * détaillée, chaque temps découpé jusqu'à ce niveau même sans attaque (voir beatGrids) ; rowScale :
+ * hauteur des lignes de notes, par rapport à celle de l'espacement (1 : telle quelle).
  */
 export function engrave(
   score: Score,
   {
     compact = false,
+    rowScale = 1,
     chords = "both" as ChordStyle,
     chordNames = "prisma" as ChordNames,
     chart = false,
@@ -520,7 +522,7 @@ export function engrave(
   } = {},
 ): Page[] {
   const cellW = compact ? METRICS.compactCell : METRICS.cell;
-  const rowH = compact ? METRICS.compactRowH : METRICS.rowH;
+  const rowH = (compact ? METRICS.compactRowH : METRICS.rowH) * rowScale;
   const systems = layout(score, {
     width: CONTENT_W,
     prefix: METRICS.prefix,

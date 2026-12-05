@@ -97,6 +97,8 @@
 - Le site connu des moteurs de recherche et des agents : chaque page écrite en HTML au build, lisible sans JavaScript ; son adresse canonique, son aperçu au partage, et pour l'accueil, ce qu'est Prisma en données structurées ; `robots.txt` (les robots des IA nommés et bienvenus, l'entraînement permis), `sitemap.xml`, `llms.txt` et `llms-full.txt` (la référence et le format, de quoi apprendre à lire et écrire du Prisma) ; chaque page aussi en Markdown, à son adresse en .md ou demandée en Markdown, avec les en-têtes `Link` qui y mènent ; une page pour les adresses inconnues.
 - Noms des notes de la partition (option, onglet Partition, réglable par morceau) : la tonalité en tête en Prisma (par défaut), en do ré mi ou en anglais, et le nom de la note à vide de chaque corde (aucun en Prisma : il se lirait comme une case) ; l'option « Noms des notes » de l'onglet Édition ne vaut plus que pour l'éditeur.
 - L'onglet « Octaves » des options devient « Couloirs », la notion commune aux octaves et aux cordes ; l'option des couleurs s'enregistre sous `laneColors`.
+- Place des notes, « Une ligne par hauteur » : dans chaque couloir d'octave d'un système, une ligne par hauteur jouée, de l'aiguë à la grave ; une note garde sa ligne d'un bout à l'autre du système, et une hauteur absente n'en prend pas (gravure seulement, le texte .prisma ne change pas).
+- Hauteur des lignes de notes (option « Lignes », onglet Notes) : normale, réduite (85 %) ou serrée (70 %), par rapport à celle de l'espacement ; les chiffres gardent leur taille.
 
 ## À faire
 

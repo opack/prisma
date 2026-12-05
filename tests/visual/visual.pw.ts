@@ -713,6 +713,8 @@ const ENGRAVINGS: [string, string, Record<string, unknown>?][] = [
   ["gymnopedie", GYMNOPEDIE],
   ["gymnopedie-compact", GYMNOPEDIE, { density: "compact", laneColors: "none" }],
   ["clair-une-ligne-par-note", CLAIR_SECTIONS, { notePosition: "pitch", sections: "inline" }],
+  ["clair-une-ligne-par-hauteur", CLAIR_SECTIONS, { notePosition: "fixed", sections: "inline" }],
+  ["clair-lignes-serrees", CLAIR_SECTIONS, { notePosition: "fixed", sections: "inline", rowHeight: "tight" }],
   ["greensleeves-grilles", GREENSLEEVES_CHORDS, { chords: "grid", chordChart: true }],
   ["techniques", TECHNIQUES],
   ["clair-qr-code", CLAIR_SECTIONS, { qrCode: true }],

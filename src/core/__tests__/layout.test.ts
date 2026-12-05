@@ -72,4 +72,27 @@ describe("notes alignées", () => {
       ["1", "", "", "", "3", "", "", ""],
     ]);
   });
+
+  it("une ligne par hauteur : une note garde sa ligne dans tout le système, sans ligne pour une hauteur absente", () => {
+    const bars = [
+      "m1 |1  .  .  .  ||1  .  .  .  ||",
+      "0  |1  5  8  5  ||3  5  8  5  ||",
+      "---",
+      "-1 |            ||            ||",
+      "",
+    ].join("\n");
+    expect(rows(bars, "fixed")).toEqual([
+      ["", "", "8", "", "", "", "8", ""],
+      ["", "5", "", "5", "", "5", "", "5"],
+      ["", "", "", "", "3", "", "", ""],
+      ["1", "", "", "", "", "", "", ""],
+    ]);
+    // un accord se range aussi sur ces lignes : le 5 reste sous le 8 quand le 1 s'y ajoute
+    expect(rows(piece, "fixed")).toEqual([
+      ["", "", "", "10"],
+      ["8", "", "8", ""],
+      ["5", "5", "5", "5"],
+      ["1", "1", "", ""],
+    ]);
+  });
 });
