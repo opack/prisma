@@ -144,6 +144,8 @@ export const LANE_COLORS: { value: LaneColors; label: string }[] = [
   { value: "rainbowMixed", label: "Arc-en-ciel mélangé" },
   { value: "muted", label: "Feutré" },
   { value: "mutedMixed", label: "Feutré mélangé" },
+  { value: "stickers", label: "Gommettes" },
+  { value: "stickersMixed", label: "Gommettes mélangées" },
 ];
 
 export const CHORD_STYLES: { value: ChordStyle; label: string; sample: string }[] = [

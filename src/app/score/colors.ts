@@ -9,7 +9,7 @@
  * progression qui dit aussi « plus haut » ou « plus bas ») ou mélangée (un ordre fixe où deux
  * octaves voisines ont toujours des teintes bien différentes ; l'octave 0 garde sa couleur).
  */
-export type LaneColors = "none" | "rainbow" | "rainbowMixed" | "muted" | "mutedMixed";
+export type LaneColors = "none" | "rainbow" | "rainbowMixed" | "muted" | "mutedMixed" | "stickers" | "stickersMixed";
 
 /** Une teinte : le fond du couloir et celui de son onglet. */
 type Tint = { band: string; tab: string };
@@ -39,6 +39,20 @@ const MUTED = {
   red: { band: "#fdebec", tab: "#ffe2dd" },
 };
 
+// gommettes : les neuf couleurs qu'on nomme sans hésiter (« l'octave bleue »), pour en coller de
+// pareilles sur le clavier ; l'onglet franc, celui de la gommette, le couloir pâle sous les notes
+const STICKERS = {
+  gray: { band: "#ededed", tab: "#b3b3b3" },
+  brown: { band: "#f2e6dc", tab: "#c99c78" },
+  violet: { band: "#ede3f8", tab: "#b78fe8" },
+  blue: { band: "#e1ebfb", tab: "#80a9f0" },
+  green: { band: "#e0f2dd", tab: "#7fc778" },
+  yellow: { band: "#fcf5cc", tab: "#f3d43c" },
+  orange: { band: "#fde7d2", tab: "#f6a45e" },
+  red: { band: "#fbe0dd", tab: "#ef8277" },
+  pink: { band: "#fbe4ef", tab: "#f09dc6" },
+};
+
 /** Teinte de chaque octave, de -4 (le plus grave) à +4, pour chaque palette. */
 const PALETTES: Record<Exclude<LaneColors, "none">, Tint[]> = {
   rainbow: [
@@ -65,6 +79,29 @@ const PALETTES: Record<Exclude<LaneColors, "none">, Tint[]> = {
   ],
   muted: [MUTED.green, MUTED.yellow, MUTED.orange, MUTED.brown, MUTED.gray, MUTED.blue, MUTED.purple, MUTED.pink, MUTED.red],
   mutedMixed: [MUTED.red, MUTED.blue, MUTED.yellow, MUTED.purple, MUTED.gray, MUTED.green, MUTED.orange, MUTED.pink, MUTED.brown],
+  stickers: [
+    STICKERS.gray,
+    STICKERS.brown,
+    STICKERS.violet,
+    STICKERS.blue,
+    STICKERS.green,
+    STICKERS.yellow,
+    STICKERS.orange,
+    STICKERS.red,
+    STICKERS.pink,
+  ],
+  // le rouge jamais à côté du vert, qu'un daltonien confond
+  stickersMixed: [
+    STICKERS.gray,
+    STICKERS.red,
+    STICKERS.yellow,
+    STICKERS.violet,
+    STICKERS.green,
+    STICKERS.orange,
+    STICKERS.blue,
+    STICKERS.pink,
+    STICKERS.brown,
+  ],
 };
 
 /** Teinte d'un couloir : celle d'une octave (écart au do central, de -4 à +4 ; une corde prend 4 moins son numéro), ou rien sans couleurs. */

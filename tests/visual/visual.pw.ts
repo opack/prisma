@@ -715,6 +715,8 @@ const ENGRAVINGS: [string, string, Record<string, unknown>?][] = [
   ["clair-notes-ordonnees", CLAIR_SECTIONS, { notePosition: "ordered", sections: "inline" }],
   ["clair-notes-fixes", CLAIR_SECTIONS, { notePosition: "fixed", sections: "inline" }],
   ["clair-lignes-serrees", CLAIR_SECTIONS, { notePosition: "fixed", sections: "inline", height: "tight" }],
+  ["gymnopedie-gommettes", GYMNOPEDIE, { laneColors: "stickers" }],
+  ["gymnopedie-gommettes-melangees", GYMNOPEDIE, { laneColors: "stickersMixed" }],
   ["greensleeves-grilles", GREENSLEEVES_CHORDS, { chords: "grid", chordChart: true }],
   ["techniques", TECHNIQUES],
   ["clair-qr-code", CLAIR_SECTIONS, { qrCode: true }],

@@ -93,6 +93,12 @@ export const COLORS: Option<LaneColors>[] = [
   },
   { value: "muted", label: "Feutré", hint: "des teintes douces et discrètes, dans l'ordre" },
   { value: "mutedMixed", label: "Feutré mélangé", hint: "les teintes feutrées dans un ordre mélangé" },
+  {
+    value: "stickers",
+    label: "Gommettes",
+    hint: "neuf couleurs simples à nommer, du gris (grave) au rose (aigu), à reporter en gommettes sur le clavier",
+  },
+  { value: "stickersMixed", label: "Gommettes mélangées", hint: "les mêmes couleurs dans un ordre mélangé" },
 ];
 
 export const OCTAVE_SYMBOLS: Option<RenderOptions["octaveStyle"]>[] = [

@@ -99,6 +99,7 @@
 - L'onglet « Octaves » des options devient « Couloirs », la notion commune aux octaves et aux cordes ; l'option des couleurs s'enregistre sous `laneColors`.
 - Place des notes, « Fixes » : dans chaque couloir d'octave d'un système, une ligne par hauteur jouée, de l'aiguë à la grave ; une note garde sa ligne d'un bout à l'autre du système, et une hauteur absente n'en prend pas (gravure seulement, le texte .prisma ne change pas).
 - Largeur et hauteur de la partition (onglet Notes), à la place de l'Espacement : la Largeur (normale, étroite) ne règle que la largeur des cases ; la Hauteur (normale, réduite, serrée) règle la hauteur des lignes de notes (4,5, 4 et 3,2 mm) et l'écart entre les systèmes, les chiffres gardant leur taille. L'ancien « Compact » est la largeur étroite et la hauteur réduite.
+- Palette « Gommettes » (onglet Couloirs), dans l'ordre ou mélangée : les neuf couleurs qu'on nomme sans hésiter (gris, marron, violet, bleu, vert, jaune, orange, rouge, rose), une par octave ; l'onglet franc, pour coller des gommettes pareilles sur le clavier, le couloir pâle sous les notes ; dans l'ordre mélangé, le rouge jamais à côté du vert.
 
 ## À faire
 
