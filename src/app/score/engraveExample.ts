@@ -16,7 +16,8 @@ export function engraveExample(
   try {
     return {
       pages: engrave(parsePrisma(text), {
-        compact: options.density === "compact",
+        narrow: options.width === "narrow",
+        height: options.height,
         chords: options.chords,
         chordNames: options.chordNames,
         align: alignOf(options.notePosition),

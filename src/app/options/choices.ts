@@ -107,13 +107,18 @@ export const OCTAVE_POSITIONS: Option<RenderOptions["octavePosition"]>[] = [
 ];
 
 export const NOTE_POSITIONS: Option<RenderOptions["notePosition"]>[] = [
-  { value: "top", label: "En haut", hint: "les notes en haut de leur couloir d'octave" },
-  { value: "center", label: "Centrées", hint: "chaque groupe de notes centré dans son couloir" },
-  { value: "aligned", label: "Alignées", hint: "une note rejouée garde sa ligne, pour la suivre des yeux" },
+  { value: "top", label: "En haut", hint: "les notes écrites depuis le haut de leur couloir d'octave" },
+  { value: "center", label: "Centrées", hint: "les notes écrites au centre de leur couloir d'octave" },
+  { value: "aligned", label: "Alignées", hint: "une note jouée plusieurs fois garde sa hauteur, pour la suivre des yeux" },
   {
-    value: "pitch",
-    label: "Une ligne par note",
-    hint: "alignées, et deux notes d'une même mesure sur deux lignes, l'aiguë au-dessus : le dessin des arpèges et de la mélodie",
+    value: "ordered",
+    label: "Ordonnées",
+    hint: "dans une mesure, chaque note a une hauteur différente, l'aiguë au-dessus : le dessin des arpèges et de la mélodie",
+  },
+  {
+    value: "fixed",
+    label: "Fixes",
+    hint: "sur une ligne, chaque note a une hauteur différente, l'aiguë au-dessus : un 1 est toujours sous un 3",
   },
 ];
 
@@ -131,9 +136,15 @@ export const RULER_DETAILS: Option<RenderOptions["rulerDetail"]>[] = [
   },
 ];
 
-export const DENSITIES: Option<RenderOptions["density"]>[] = [
-  { value: "normal", label: "Normal", hint: "des cases larges, plus lisibles" },
-  { value: "compact", label: "Compact", hint: "des cases serrées, pour les partitions chargées" },
+export const WIDTHS: Option<RenderOptions["width"]>[] = [
+  { value: "normal", label: "Normale", hint: "des cases larges, plus lisibles" },
+  { value: "narrow", label: "Étroite", hint: "des cases étroites : plus de mesures sur une ligne" },
+];
+
+export const HEIGHTS: Option<RenderOptions["height"]>[] = [
+  { value: "normal", label: "Normale", hint: "des lignes de notes et des écarts entre les lignes de la partition, à l'aise" },
+  { value: "reduced", label: "Réduite", hint: "des lignes de notes moins hautes, des lignes de la partition plus proches" },
+  { value: "tight", label: "Serrée", hint: "au plus serré, pour les couloirs aux nombreuses lignes" },
 ];
 
 export const CLICK_LEVELS: { value: ClickLevel; label: string; hint: string }[] = [
@@ -159,7 +170,8 @@ export const DESCRIBE: Record<PieceKey, (renderOptions: RenderOptions) => string
   octavePosition: (renderOptions) => labelOf(OCTAVE_POSITIONS, renderOptions.octavePosition),
   octaveStyle: (renderOptions) => labelOf(OCTAVE_SYMBOLS, renderOptions.octaveStyle),
   laneColors: (renderOptions) => labelOf(COLORS, renderOptions.laneColors),
-  density: (renderOptions) => labelOf(DENSITIES, renderOptions.density),
+  width: (renderOptions) => labelOf(WIDTHS, renderOptions.width),
+  height: (renderOptions) => labelOf(HEIGHTS, renderOptions.height),
   rulerDetail: (renderOptions) => labelOf(RULER_DETAILS, renderOptions.rulerDetail),
   notePosition: (renderOptions) => labelOf(NOTE_POSITIONS, renderOptions.notePosition),
   holdReminders: (renderOptions) => (renderOptions.holdReminders ? "rappelée" : "trait seul"),

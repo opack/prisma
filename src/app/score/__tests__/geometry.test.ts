@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TICKS_PER_BEAT, parsePrisma } from "../../../core/index.ts";
-import { METRICS, PAGE, QR_CARD, engrave, qrCardSize } from "../engrave.ts";
+import { HEIGHTS, METRICS, PAGE, QR_CARD, engrave, qrCardSize } from "../engrave.ts";
 import { anchorAt, arpeggioPath, barsIn, columnAt, markWidth, nearestColumn, spacedWidths, systemBand, trillPath } from "../geometry.ts";
 
 /** Deux mesures de deux temps, le premier temps coupé en deux cases : cinq cases en tout. */
@@ -101,5 +101,22 @@ describe("le cartouche du QR code, en fin de partition", () => {
     expect(withCard[1].systems).toHaveLength(0);
     expect(withCard[1].qrCard!.side).toBe(qrCardSize(DENSE).side);
     expect(withCard[1].qrCard!.y + withCard[1].qrCard!.h).toBeLessThanOrEqual(PAGE.h - PAGE.marginBottom);
+  });
+});
+
+describe("la largeur et la hauteur de la partition", () => {
+  const engraved = (options: Parameters<typeof engrave>[1]) => engrave(parsePrisma(piece), options)[0].systems;
+
+  it("la largeur ne règle que les cases : la hauteur des lignes et l'écart des systèmes ne bougent pas", () => {
+    const narrow = engraved({ narrow: true });
+    expect(narrow[0].ws[narrow[0].sys.anchors[0]]).toBeLessThan(placed.ws[placed.sys.anchors[0]]);
+    expect(narrow[0].rowH).toBe(METRICS.rowH);
+  });
+
+  it("la hauteur règle les lignes de notes et l'écart des systèmes, sans toucher aux cases", () => {
+    const tight = engraved({ height: "tight" });
+    expect(tight[0].rowH).toBe(HEIGHTS.tight.rowH);
+    expect(tight[0].ws).toEqual(placed.ws);
+    expect(tight[0].height).toBeCloseTo(placed.height - (METRICS.rowH - HEIGHTS.tight.rowH));
   });
 });

@@ -46,13 +46,13 @@ describe("notes alignées", () => {
     ]);
   });
 
-  it("une ligne par note : deux notes d'une même mesure sur deux lignes, l'aiguë au-dessus", () => {
+  it("ordonnées : deux notes d'une même mesure sur deux lignes, l'aiguë au-dessus", () => {
     // un arpège 1 5 8 5 puis 3 5 8 5 : dans une même mesure, le 3 et le 1 ont chacun leur ligne
     const arp = ["m1 |1  .  .  .  |2  .  .  .  ||", "0  |1  5  8  5  |3  5  8  5  ||", "---", "-1 |            |            ||", ""].join(
       "\n",
     );
     expect(rows(arp, "replayed")).toEqual([["1", "5", "8", "5", "3", "5", "8", "5"]]);
-    expect(rows(arp, "pitch")).toEqual([
+    expect(rows(arp, "ordered")).toEqual([
       ["", "", "8", "", "", "", "8", ""],
       ["", "5", "", "5", "", "5", "", "5"],
       ["", "", "", "", "3", "", "", ""],
@@ -66,10 +66,33 @@ describe("notes alignées", () => {
       "-1 |            ||            ||",
       "",
     ].join("\n");
-    expect(rows(bars, "pitch")).toEqual([
+    expect(rows(bars, "ordered")).toEqual([
       ["", "", "8", "", "", "", "8", ""],
       ["", "5", "", "5", "", "5", "", "5"],
       ["1", "", "", "", "3", "", "", ""],
+    ]);
+  });
+
+  it("fixes : une note garde sa ligne dans tout le système, sans ligne pour une hauteur absente", () => {
+    const bars = [
+      "m1 |1  .  .  .  ||1  .  .  .  ||",
+      "0  |1  5  8  5  ||3  5  8  5  ||",
+      "---",
+      "-1 |            ||            ||",
+      "",
+    ].join("\n");
+    expect(rows(bars, "fixed")).toEqual([
+      ["", "", "8", "", "", "", "8", ""],
+      ["", "5", "", "5", "", "5", "", "5"],
+      ["", "", "", "", "3", "", "", ""],
+      ["1", "", "", "", "", "", "", ""],
+    ]);
+    // un accord se range aussi sur ces lignes : le 5 reste sous le 8 quand le 1 s'y ajoute
+    expect(rows(piece, "fixed")).toEqual([
+      ["", "", "", "10"],
+      ["8", "", "8", ""],
+      ["5", "5", "5", "5"],
+      ["1", "1", "", ""],
     ]);
   });
 });

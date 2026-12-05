@@ -13,7 +13,8 @@ import { withSimile } from "../playback/pedal.ts";
 /** Les options qui changent la gravure (les autres ne changent que le dessin des pages). */
 export type EngraveOptions = Pick<
   RenderOptions,
-  | "density"
+  | "width"
+  | "height"
   | "fingerings"
   | "chords"
   | "chordNames"
@@ -25,7 +26,8 @@ export type EngraveOptions = Pick<
   | "rulerDetail"
 >;
 export const engraveOptions = (renderOptions: RenderOptions): EngraveOptions => ({
-  density: renderOptions.density,
+  width: renderOptions.width,
+  height: renderOptions.height,
   fingerings: renderOptions.fingerings,
   chords: renderOptions.chords,
   chordNames: renderOptions.chordNames,
@@ -43,7 +45,8 @@ export function engravePages(score: Score, options: EngraveOptions, qrModules?: 
   const plain = options.fingerings ? score : { ...score, notes: score.notes.map(({ finger: _, ...note }) => note) };
   // « Ped. simile » : les pédales qu'il demande, gravées comme les autres ou atténuées, ou la mention seule
   return engrave(withSimile(plain, options.simile), {
-    compact: options.density === "compact",
+    narrow: options.width === "narrow",
+    height: options.height,
     chords: options.chords,
     chordNames: options.chordNames,
     chart: options.chordChart,

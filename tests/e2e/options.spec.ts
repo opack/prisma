@@ -31,6 +31,19 @@ test.describe("les options", () => {
     await expect(drawer(page).getByRole("combobox", { name: "Sections" })).toHaveValue("inline");
   });
 
+  test("notes fixes, puis une hauteur serrée : la partition perd de la hauteur", async ({ page }) => {
+    await openApp(page, { source: CLAIR_SECTIONS });
+    await page.getByRole("button", { name: "Options", exact: true }).click();
+    await drawer(page).getByRole("tab", { name: "Notes" }).click();
+    await drawer(page).getByRole("combobox", { name: "Position" }).selectOption({ label: "Fixes" });
+    await settle(page);
+    const last = page.locator(".page text:not([font-style])", { hasText: /^8$/ }).last();
+    const before = (await last.boundingBox())!;
+    await drawer(page).getByRole("combobox", { name: "Hauteur" }).selectOption({ label: "Serrée" });
+    await settle(page);
+    expect((await last.boundingBox())!.y).toBeLessThan(before.y);
+  });
+
   test("les onglets rangent les réglages", async ({ page }) => {
     await openApp(page, { source: CLAIR_SECTIONS });
     await page.getByRole("button", { name: "Options", exact: true }).click();

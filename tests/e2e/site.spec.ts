@@ -95,8 +95,8 @@ test.describe("le site", () => {
     const settings = page.getByRole("group", { name: "Essayer trois réglages" });
     const score = page.getByRole("figure", { name: /avec les réglages choisis/ });
     const before = await score.locator("svg.excerpt").innerHTML();
-    await settings.getByRole("button", { name: "Une ligne par note" }).click();
-    await expect(settings.getByRole("button", { name: "Une ligne par note" })).toHaveAttribute("aria-pressed", "true");
+    await settings.getByRole("button", { name: "Ordonnées" }).click();
+    await expect(settings.getByRole("button", { name: "Ordonnées" })).toHaveAttribute("aria-pressed", "true");
     await expect(settings.getByRole("button", { name: "En haut" })).toHaveAttribute("aria-pressed", "false");
     await expect.poll(() => score.locator("svg.excerpt").innerHTML()).not.toBe(before);
   });

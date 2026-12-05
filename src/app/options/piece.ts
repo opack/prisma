@@ -24,7 +24,8 @@ export const PIECE_KEYS = [
   "octavePosition",
   "octaveStyle",
   "laneColors",
-  "density",
+  "width",
+  "height",
   "rulerDetail",
   "notePosition",
   "holdReminders",
@@ -49,7 +50,9 @@ export type PieceSettings = {
   options?: PieceOptions;
 };
 
-const FORMAT = 1;
+/** La version des réglages. La 1 nommait les options d'avant la 0.9.0 (voir renamedOptions) : elle se lit encore. */
+const FORMAT = 2;
+const FIRST_FORMAT = 1;
 export const MIN_TEMPO = 20;
 export const MAX_TEMPO = 300;
 /** Les volumes d'une partie : de beaucoup moins fort à un peu plus fort (en décibels). */
@@ -74,7 +77,7 @@ export const isEmpty = (pieceSettings: PieceSettings) =>
 export function parseSettings(text: string): PieceSettings {
   const raw = JSON.parse(text);
   if (typeof raw !== "object" || raw === null) throw new Error("réglages illisibles");
-  if (raw.format !== FORMAT) throw new Error(`version ${raw.format ?? "?"} des réglages, attendu ${FORMAT}`);
+  if (raw.format !== FORMAT && raw.format !== FIRST_FORMAT) throw new Error(`version ${raw.format ?? "?"} des réglages, attendu ${FORMAT}`);
   const out: PieceSettings = {};
   if (Number.isInteger(raw.tempo) && raw.tempo >= MIN_TEMPO && raw.tempo <= MAX_TEMPO) out.tempo = raw.tempo;
   if (Array.isArray(raw.muted)) {
@@ -91,9 +94,23 @@ export function parseSettings(text: string): PieceSettings {
     );
     if (volumes.some((volume: number) => volume !== 0)) out.volumes = volumes;
   }
-  const options = parseOptions(raw.options);
+  const options = parseOptions(raw.format === FIRST_FORMAT ? renamedOptions(raw.options) : raw.options);
   if (Object.keys(options).length) out.options = options;
   return out;
+}
+
+/**
+ * Les options écrites avant la 0.9.0 (les réglages de la version 1, les liens des versions 1 et 2),
+ * sous leurs noms d'aujourd'hui : l'espacement (density) devient la largeur et la hauteur, la position
+ * « Une ligne par note » (pitch) les notes ordonnées.
+ */
+export function renamedOptions(raw: unknown): unknown {
+  if (!raw || typeof raw !== "object") return raw;
+  const { density, ...options } = raw as Record<string, unknown>;
+  if (density === "normal") Object.assign(options, { width: "normal", height: "normal" });
+  if (density === "compact") Object.assign(options, { width: "narrow", height: "reduced" });
+  if (options.notePosition === "pitch") options.notePosition = "ordered";
+  return options;
 }
 
 /**
