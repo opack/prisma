@@ -167,6 +167,15 @@ test("app options métronome", async ({ page }) => {
   await expect(page).toHaveScreenshot("app-options-metronome.png");
 });
 
+test("app options couloirs", async ({ page }) => {
+  await openApp(page, { source: CLAIR_SECTIONS });
+  await chooseMenu(page, "Partition", "Options");
+  await page.getByRole("tab", { name: "Couloirs" }).click();
+  await page.getByRole("combobox", { name: "Intensité" }).selectOption({ label: "Vive" });
+  await settle(page);
+  await expect(page).toHaveScreenshot("app-options-couloirs.png");
+});
+
 // l'application sur un écran étroit : l'éditeur ou la partition, un seul menu ; sur un téléphone,
 // l'écoute sur sa propre ligne
 for (const [name, size] of [
@@ -717,6 +726,9 @@ const ENGRAVINGS: [string, string, Record<string, unknown>?][] = [
   ["clair-lignes-serrees", CLAIR_SECTIONS, { notePosition: "fixed", sections: "inline", height: "tight" }],
   ["gymnopedie-gommettes", GYMNOPEDIE, { laneColors: "stickers" }],
   ["gymnopedie-gommettes-melangees", GYMNOPEDIE, { laneColors: "stickersMixed" }],
+  ["gymnopedie-gommettes-vives", GYMNOPEDIE, { laneColors: "stickers", laneShade: "vivid" }],
+  ["gymnopedie-moyenne", GYMNOPEDIE, { laneShade: "medium" }],
+  ["gymnopedie-blanc-et-gris-vive", GYMNOPEDIE, { laneColors: "none", laneShade: "vivid" }],
   ["greensleeves-grilles", GREENSLEEVES_CHORDS, { chords: "grid", chordChart: true }],
   ["techniques", TECHNIQUES],
   ["clair-qr-code", CLAIR_SECTIONS, { qrCode: true }],

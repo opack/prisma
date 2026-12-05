@@ -1,5 +1,5 @@
 /**
- * Couleur par couloir : chaque couloir (une octave, ou une corde) sur un fond pâle, toujours le
+ * Couleur par couloir : chaque couloir (une octave, ou une corde) sur un fond pâle (plus vif au choix), toujours le
  * même pour une octave donnée, dans tous les morceaux, pour apprendre à situer les octaves.
  * L'onglet reprend la couleur un ton plus soutenu. Le numéro d'octave (ou de corde) reste dans
  * l'onglet : la couleur ne porte jamais seule l'information (impression en noir et blanc, daltonisme).
@@ -10,6 +10,12 @@
  * octaves voisines ont toujours des teintes bien différentes ; l'octave 0 garde sa couleur).
  */
 export type LaneColors = "none" | "rainbow" | "rainbowMixed" | "muted" | "mutedMixed" | "stickers" | "stickersMixed";
+
+/** L'intensité du fond d'un couloir : pâle (le fond de la palette), vive (la couleur de son onglet), ou entre les deux. */
+export type LaneShade = "pale" | "medium" | "vivid";
+
+/** La part de la couleur de l'onglet dans le fond du couloir, pour chaque intensité. */
+const SHADE: Record<LaneShade, number> = { pale: 0, medium: 0.5, vivid: 1 };
 
 /** Une teinte : le fond du couloir et celui de son onglet. */
 type Tint = { band: string; tab: string };
@@ -104,8 +110,34 @@ const PALETTES: Record<Exclude<LaneColors, "none">, Tint[]> = {
   ],
 };
 
-/** Teinte d'un couloir : celle d'une octave (écart au do central, de -4 à +4 ; une corde prend 4 moins son numéro), ou rien sans couleurs. */
-export function laneTint(colors: LaneColors, offset: number): Tint | undefined {
+/** Sans couleurs (« Blanc et gris ») : un couloir sur deux en gris, plus soutenu selon l'intensité (l'autre reste blanc), et les onglets. */
+const GRAYS: Record<LaneShade, Tint> = {
+  pale: { band: "#f1f2ee", tab: "#e6e8e3" },
+  medium: { band: "#e6e8e3", tab: "#dfe2dc" },
+  vivid: { band: "#d8dbd4", tab: "#d8dbd4" },
+};
+
+/** Les gris de « Blanc et gris », à l'intensité choisie. */
+export const grayTint = (shade: LaneShade = "pale"): Tint => GRAYS[shade];
+
+/** Le mélange de deux couleurs (« #rrggbb »), avec la part de la seconde. */
+const mix = (from: string, to: string, part: number) =>
+  "#" +
+  [1, 3, 5]
+    .map((at) => {
+      const channel = (color: string) => parseInt(color.slice(at, at + 2), 16);
+      return Math.round(channel(from) + (channel(to) - channel(from)) * part)
+        .toString(16)
+        .padStart(2, "0");
+    })
+    .join("");
+
+/**
+ * Teinte d'un couloir : celle d'une octave (écart au do central, de -4 à +4 ; une corde prend 4 moins son numéro),
+ * son fond à l'intensité choisie, ou rien sans couleurs.
+ */
+export function laneTint(colors: LaneColors, offset: number, shade: LaneShade = "pale"): Tint | undefined {
   if (colors === "none") return undefined;
-  return PALETTES[colors][Math.max(0, Math.min(8, offset + 4))];
+  const { band, tab } = PALETTES[colors][Math.max(0, Math.min(8, offset + 4))];
+  return { band: mix(band, tab, SHADE[shade]), tab };
 }

@@ -5,6 +5,7 @@ Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en 
 ## 0.10.0 — 6 décembre 2026
 
 - Une nouvelle palette, « Gommettes » (Options, onglet Couloirs), dans l'ordre ou mélangée : neuf couleurs simples à nommer (gris, marron, violet, bleu, vert, jaune, orange, rouge, rose), une par octave, à reporter en gommettes sur votre clavier pour retrouver une octave d'un coup d'œil.
+- L'intensité des couloirs se règle (Options, onglet Couloirs) : pâle comme jusqu'ici, moyenne, ou vive, le couloir prenant alors la couleur franche de son onglet ; avec toutes les palettes, et pour un morceau seul si vous le voulez.
 
 ## 0.9.0 — 5 décembre 2026
 
