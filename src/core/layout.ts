@@ -48,9 +48,9 @@ export type Metrics = {
   /**
    * Notes alignées (gravure seulement) : une note rejouée ou qui revient garde la ligne
    * de la précédente, au lieu de remonter en haut de son couloir (replayed) ; de plus, deux
-   * notes jouées dans une même mesure ne partagent jamais une ligne, l'aiguë au-dessus (pitch) :
-   * une ligne par note, qui dessine la mélodie et les arpèges ; ou une ligne par hauteur jouée dans le
-   * système (fixed) : une note a la même ligne d'un bout à l'autre du système, l'aiguë au-dessus.
+   * notes jouées dans une même mesure ne partagent jamais une ligne, l'aiguë au-dessus (ordered) :
+   * notes ordonnées, qui dessinent la mélodie et les arpèges ; ou une ligne par hauteur jouée dans le
+   * système (fixed, notes fixes) : une note a la même ligne d'un bout à l'autre du système, l'aiguë au-dessus.
    */
   align?: Align;
   /**
@@ -72,7 +72,7 @@ export type Metrics = {
  */
 export type RulerDetail = "written" | "division" | "subdivision";
 
-export type Align = "replayed" | "pitch" | "fixed";
+export type Align = "replayed" | "ordered" | "fixed";
 
 export type Column =
   | { kind: "anchor"; t: number; label: string; beatIndex: number; cellIndex: number; cellCount: number }
@@ -445,7 +445,7 @@ function groups(notes: Note[], t0: number, align?: Align, barOf?: (tick: number)
       continue;
     }
     if (align) {
-      group.lanes = alignedLanes(list, t0, group.staff, group.octave, align === "pitch" ? barOf : undefined);
+      group.lanes = alignedLanes(list, t0, group.staff, group.octave, align === "ordered" ? barOf : undefined);
       out.push(group);
       continue;
     }

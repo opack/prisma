@@ -20,7 +20,7 @@ export const engravedNames = (scoreNames: ScoreNames): NoteNames => (scoreNames 
 
 export type OctaveStyle = "arrow" | "sign" | "triangle";
 export type OctavePosition = "top" | "center";
-export type NotePosition = "top" | "center" | "aligned" | "pitch" | "fixed";
+export type NotePosition = "top" | "center" | "aligned" | "ordered" | "fixed";
 export type Width = "normal" | "narrow";
 
 export type RenderOptions = {
@@ -32,9 +32,9 @@ export type RenderOptions = {
   autoEngrave: boolean;
   /**
    * Place des notes dans un couloir d'octave : en haut, chaque bloc centré verticalement,
-   * alignées (une note rejouée garde sa ligne, pour suivre des yeux une note qui revient), ou une
-   * ligne par note (de plus, deux notes d'une même mesure sur deux lignes : le dessin de la mélodie), ou
-   * une ligne par hauteur (une note garde sa ligne dans tout le système).
+   * alignées (une note rejouée garde sa ligne, pour suivre des yeux une note qui revient), ordonnées
+   * (de plus, deux notes d'une même mesure sur deux lignes : le dessin de la mélodie), ou fixes (une
+   * note garde sa ligne dans tout le système).
    */
   notePosition: NotePosition;
   /** Largeur : des cases normales, ou étroites pour mettre plus de mesures sur une ligne. */
@@ -128,14 +128,14 @@ export const OCTAVE_POSITIONS: { value: OctavePosition; label: string }[] = [
 
 /** Les notes alignées à la gravure, selon la place des notes choisie. */
 export const alignOf = (position: NotePosition): Align | undefined =>
-  position === "aligned" ? "replayed" : position === "pitch" || position === "fixed" ? position : undefined;
+  position === "aligned" ? "replayed" : position === "ordered" || position === "fixed" ? position : undefined;
 
 export const NOTE_POSITIONS: { value: NotePosition; label: string }[] = [
   { value: "top", label: "En haut" },
   { value: "center", label: "Centrées" },
   { value: "aligned", label: "Alignées" },
-  { value: "pitch", label: "Une ligne par note" },
-  { value: "fixed", label: "Une ligne par hauteur" },
+  { value: "ordered", label: "Ordonnées" },
+  { value: "fixed", label: "Fixes" },
 ];
 
 export const LANE_COLORS: { value: LaneColors; label: string }[] = [

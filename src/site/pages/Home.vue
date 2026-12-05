@@ -45,7 +45,7 @@ const PALETTES: { value: LaneColors; label: string }[] = [
 const TRY_LABEL = "w-full text-[0.95rem] text-dim mt-1.5";
 
 const colors = ref<LaneColors>("rainbow");
-const pitch = ref(false);
+const ordered = ref(false);
 const inline = ref(false);
 
 const backToTop = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -148,7 +148,8 @@ const backToTop = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduce
         <ul>
           <li>Les couleurs des octaves : vives, douces, ou en blanc et gris pour l'impression.</li>
           <li>
-            Une ligne par note : chaque note prend sa propre ligne, la plus aiguë au-dessus, et la mélodie monte et descend sous vos yeux.
+            Les notes ordonnées : dans une mesure, chaque note prend sa propre ligne, la plus aiguë au-dessus, et la mélodie monte et
+            descend sous vos yeux.
           </li>
           <li>
             Les sections à la ligne : un morceau découpé en parties (A, B…) se lit comme une chanson. Chaque partie est écrite une fois et
@@ -185,8 +186,8 @@ const backToTop = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduce
             {{ palette.label }}
           </Button>
           <span :class="TRY_LABEL">Place des notes</span>
-          <Button variant="outline" size="sm" :pressed="!pitch" @click="pitch = false">En haut</Button>
-          <Button variant="outline" size="sm" :pressed="pitch" @click="pitch = true">Une ligne par note</Button>
+          <Button variant="outline" size="sm" :pressed="!ordered" @click="ordered = false">En haut</Button>
+          <Button variant="outline" size="sm" :pressed="ordered" @click="ordered = true">Ordonnées</Button>
           <span :class="TRY_LABEL">Sections</span>
           <Button variant="outline" size="sm" :pressed="!inline" @click="inline = false">À la ligne</Button>
           <Button variant="outline" size="sm" :pressed="inline" @click="inline = true">À la suite</Button>
@@ -195,7 +196,7 @@ const backToTop = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduce
       <Example
         :text="CLAIR_SECTIONS"
         :scale="1.25"
-        :options="{ laneColors: colors, notePosition: pitch ? 'pitch' : 'top', sections: inline ? 'inline' : 'newLine' }"
+        :options="{ laneColors: colors, notePosition: ordered ? 'ordered' : 'top', sections: inline ? 'inline' : 'newLine' }"
         label="Au clair de la lune en entier, avec les réglages choisis"
       />
     </Idea>

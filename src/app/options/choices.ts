@@ -107,18 +107,18 @@ export const OCTAVE_POSITIONS: Option<RenderOptions["octavePosition"]>[] = [
 ];
 
 export const NOTE_POSITIONS: Option<RenderOptions["notePosition"]>[] = [
-  { value: "top", label: "En haut", hint: "les notes en haut de leur couloir d'octave" },
-  { value: "center", label: "Centrées", hint: "chaque groupe de notes centré dans son couloir" },
-  { value: "aligned", label: "Alignées", hint: "une note rejouée garde sa ligne, pour la suivre des yeux" },
+  { value: "top", label: "En haut", hint: "les notes écrites depuis le haut de leur couloir d'octave" },
+  { value: "center", label: "Centrées", hint: "les notes écrites au centre de leur couloir d'octave" },
+  { value: "aligned", label: "Alignées", hint: "une note jouée plusieurs fois garde sa hauteur, pour la suivre des yeux" },
   {
-    value: "pitch",
-    label: "Une ligne par note",
-    hint: "alignées, et deux notes d'une même mesure sur deux lignes, l'aiguë au-dessus : le dessin des arpèges et de la mélodie",
+    value: "ordered",
+    label: "Ordonnées",
+    hint: "dans une mesure, chaque note a une hauteur différente, l'aiguë au-dessus : le dessin des arpèges et de la mélodie",
   },
   {
     value: "fixed",
-    label: "Une ligne par hauteur",
-    hint: "chaque note garde sa ligne dans tout le système, l'aiguë au-dessus : un 1 est toujours sous un 3",
+    label: "Fixes",
+    hint: "sur une ligne, chaque note a une hauteur différente, l'aiguë au-dessus : un 1 est toujours sous un 3",
   },
 ];
 

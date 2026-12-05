@@ -4,7 +4,7 @@ Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en 
 
 ## 0.9.0 — 5 décembre 2026
 
-- Options › Notes › Position : « Une ligne par hauteur » donne à chaque note jouée dans une ligne de la partition sa propre ligne, de la plus aiguë à la plus grave. Un 1 reste ainsi à la même hauteur d'un bout à l'autre de la ligne, toujours sous le 3 ; les notes absentes ne prennent pas de place.
+- Options › Notes › Position : « Fixes » donne à chaque note jouée dans une ligne de la partition sa propre hauteur, de la plus aiguë à la plus grave. Un 1 reste ainsi à la même hauteur d'un bout à l'autre de la ligne, toujours sous le 3 ; les notes absentes ne prennent pas de place. L'ancienne position « Une ligne par note », où l'ordre des notes vaut dans une mesure, s'appelle désormais « Ordonnées » : si vous l'utilisiez, choisissez-la de nouveau.
 - Options › Notes : l'Espacement laisse place à deux réglages, l'un pour chaque sens. La Largeur (normale ou étroite) règle la largeur des cases, donc le nombre de mesures par ligne ; la Hauteur (normale, réduite ou serrée) règle la hauteur des lignes de notes et l'écart entre les lignes de la partition. L'ancien « Compact » correspond à une largeur étroite et une hauteur réduite : si vous l'utilisiez, choisissez-les de nouveau.
 
 ## 0.8.3 — 27 novembre 2026

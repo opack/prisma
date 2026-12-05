@@ -244,7 +244,7 @@ const PARTS = {
       <dl class="m-0 grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-x-10 gap-y-6">
         <Loss what="Le dessin de la mélodie">
           Sur la portée, une mélodie qui monte monte sur la page : on en voit la courbe avant de lire les notes. En Prisma, on lit des
-          nombres, et seules les octaves s'empilent. Le réglage « Une ligne par note » rend ce dessin, sans l'égaler tout à fait.
+          nombres, et seules les octaves s'empilent. Les notes « Ordonnées » rendent ce dessin, sans l'égaler tout à fait.
         </Loss>
         <Loss what="La tonalité">
           L'armure rappelle la gamme du morceau à chaque ligne. Pour jouer, Prisma n'en a pas besoin : chaque note est écrite telle qu'elle

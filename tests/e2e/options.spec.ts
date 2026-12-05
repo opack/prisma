@@ -31,11 +31,11 @@ test.describe("les options", () => {
     await expect(drawer(page).getByRole("combobox", { name: "Sections" })).toHaveValue("inline");
   });
 
-  test("une ligne par hauteur, puis une hauteur serrée : la partition perd de la hauteur", async ({ page }) => {
+  test("notes fixes, puis une hauteur serrée : la partition perd de la hauteur", async ({ page }) => {
     await openApp(page, { source: CLAIR_SECTIONS });
     await page.getByRole("button", { name: "Options", exact: true }).click();
     await drawer(page).getByRole("tab", { name: "Notes" }).click();
-    await drawer(page).getByRole("combobox", { name: "Position" }).selectOption({ label: "Une ligne par hauteur" });
+    await drawer(page).getByRole("combobox", { name: "Position" }).selectOption({ label: "Fixes" });
     await settle(page);
     const last = page.locator(".page text:not([font-style])", { hasText: /^8$/ }).last();
     const before = (await last.boundingBox())!;

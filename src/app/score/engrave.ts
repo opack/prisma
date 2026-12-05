@@ -507,7 +507,7 @@ export function chordChart(score: Score, names: ChordNames, top: number) {
 /**
  * narrow : cases plus étroites, donc plus de mesures par ligne ; height : hauteur des lignes de
  * notes et écart entre les systèmes ; chords : affichage des
- * accords ; align : notes alignées, une note rejouée gardant sa ligne, ou une ligne par note (voir layout) ; reminders : rappel, en début
+ * accords ; align : notes alignées, une note rejouée gardant sa ligne, ordonnées ou fixes (voir layout) ; reminders : rappel, en début
  * de système, de la note tenue depuis le système précédent ; inlineSections : une nouvelle section
  * suit sur la même ligne, séparée par un blanc, au lieu de commencer une ligne ; detail : règle
  * détaillée, chaque temps découpé jusqu'à ce niveau même sans attaque (voir beatGrids).
