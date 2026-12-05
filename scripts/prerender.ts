@@ -10,7 +10,7 @@
  * L'application (dist/app/) n'est pas touchée.
  */
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
 import { headTags } from "../src/site/agents/head.ts";
 import { pageMarkdown } from "../src/site/agents/markdown.ts";
@@ -23,7 +23,8 @@ const dist = `${root}dist`;
 const outDir = `${root}node_modules/.prerender`;
 
 await build({ root, logLevel: "warn", build: { ssr: "src/site/render.ts", outDir, emptyOutDir: true } });
-const { render } = (await import(`${outDir}/render.js`)) as typeof import("../src/site/render.ts");
+// une adresse file:// : sous Windows, Node refuse d'importer un chemin absolu (« C:\… »)
+const { render } = (await import(pathToFileURL(`${outDir}/render.js`).href)) as typeof import("../src/site/render.ts");
 
 /** Le titre et la description d'une page, tels que les donne son en-tête. */
 function summary(html: string, page: string) {
