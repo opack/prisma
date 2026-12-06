@@ -24,6 +24,7 @@ import {
   retouchAt,
   settle,
 } from "../support/app.ts";
+import { laneTint } from "../../src/app/score/colors.ts";
 
 /** Les dates des fichiers de la bibliothèque (qui changent) : effacées, sans toucher à la place qu'elles prennent. */
 const hideDates = (page: Page) =>
@@ -472,6 +473,8 @@ test("app menus au survol", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(opened).toHaveCount(0);
   await page.getByRole("button", { name: "Partition", exact: true }).click();
+  // le menu ouvert d'abord : un clic qui le précède ne le ferme pas
+  await expect(opened).toHaveAttribute("aria-label", "Partition");
   await page.mouse.click(900, 600);
   await expect(opened).toHaveCount(0);
 });
@@ -739,6 +742,21 @@ for (const [name, source, options] of ENGRAVINGS)
     await openApp(page, { source, editing: false, ...(options ? { options } : {}) });
     await expect(page.locator(".page").first()).toHaveScreenshot(`gravure-${name}.png`);
   });
+
+// le banc voit un écart d'un seul niveau de couleur : le fond d'un couloir, d'un bleu à peine moins
+// soutenu, fait échouer la gravure (une tolérance de couleur, même faible, avalerait un fond pâle)
+test("gravure teinte décalée", async ({ page }) => {
+  await openApp(page, { source: GYMNOPEDIE, editing: false });
+  const engraving = page.locator(".page").first();
+  await expect(engraving).toHaveScreenshot("gravure-gymnopedie.png");
+  // le couloir de l'octave du do central, dans la palette par défaut
+  const band = laneTint("rainbow", 0)!.band;
+  const shifted = `#${(parseInt(band.slice(1), 16) - 1).toString(16).padStart(6, "0")}`;
+  const lanes = engraving.locator(`rect[fill="${band}"]`);
+  await expect(lanes).not.toHaveCount(0);
+  await lanes.evaluateAll((rects, fill) => rects.forEach((rect) => rect.setAttribute("fill", fill)), shifted);
+  await expect(engraving).not.toHaveScreenshot("gravure-gymnopedie.png");
+});
 
 test("gravure impression", async ({ page }) => {
   await openApp(page, { source: GYMNOPEDIE, editing: false });
