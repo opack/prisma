@@ -25,6 +25,7 @@ import {
   OCTAVE_SYMBOLS,
   RULER_DETAILS,
   SECTIONS,
+  SHADES,
   SIMILE,
   SOURCE_COLORS,
   TABS,
@@ -249,6 +250,7 @@ const defineAll = () => settings.setPieceOptions(Object.fromEntries(PIECE_KEYS.m
         <OptionChoice id="lane-colors" v-model="values.laneColors" label="Couleurs" :options="COLORS" piece-key="laneColors">
           <template #icon="{ value }"><LaneFlag :colors="value" /></template>
         </OptionChoice>
+        <OptionChoice id="lane-shade" v-model="values.laneShade" label="Intensité" :options="SHADES" piece-key="laneShade" />
       </template>
 
       <template v-else-if="tab === 'notes'">

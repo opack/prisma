@@ -10,9 +10,6 @@ export const INK = "#1b1d1f";
 export const GREY = "#8a8f94";
 export const LIGHT = "#c9cdd1";
 export const LIGHT_TEXT = "#aeb3b8";
-/** Le fond d'un couloir sur deux, sans couleur d'octave. */
-export const BAND = "#f1f2ee";
-export const TAB = "#e6e8e3";
 export const TAB_TEXT = "#4a4f54";
 /** Les petites notes : gris foncé, entre les notes et les tenues. */
 export const GRACE = "#5a5f64";

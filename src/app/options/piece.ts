@@ -24,6 +24,7 @@ export const PIECE_KEYS = [
   "octavePosition",
   "octaveStyle",
   "laneColors",
+  "laneShade",
   "width",
   "height",
   "rulerDetail",

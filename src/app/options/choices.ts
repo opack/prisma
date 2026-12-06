@@ -3,7 +3,7 @@
  * et ce qu'elles font ; le nom en clair de la valeur d'une option du rendu, pour dire celle de l'autre
  * portée.
  */
-import type { LaneColors } from "../score/colors.ts";
+import type { LaneColors, LaneShade } from "../score/colors.ts";
 import type { ClickLevel } from "../playback/performance.ts";
 import type { RenderOptions } from "./options.ts";
 import type { PieceKey } from "./piece.ts";
@@ -93,6 +93,18 @@ export const COLORS: Option<LaneColors>[] = [
   },
   { value: "muted", label: "Feutré", hint: "des teintes douces et discrètes, dans l'ordre" },
   { value: "mutedMixed", label: "Feutré mélangé", hint: "les teintes feutrées dans un ordre mélangé" },
+  {
+    value: "stickers",
+    label: "Gommettes",
+    hint: "neuf couleurs simples à nommer, du gris (grave) au rose (aigu), à reporter en gommettes sur le clavier",
+  },
+  { value: "stickersMixed", label: "Gommettes mélangées", hint: "les mêmes couleurs dans un ordre mélangé" },
+];
+
+export const SHADES: Option<LaneShade>[] = [
+  { value: "pale", label: "Pâle", hint: "le couloir d'une teinte légère, l'onglet plus soutenu" },
+  { value: "medium", label: "Moyenne", hint: "le couloir à mi-chemin entre la teinte légère et la couleur de son onglet" },
+  { value: "vivid", label: "Vive", hint: "le couloir de la couleur de son onglet : l'octave se repère d'un coup d'œil" },
 ];
 
 export const OCTAVE_SYMBOLS: Option<RenderOptions["octaveStyle"]>[] = [
@@ -170,6 +182,7 @@ export const DESCRIBE: Record<PieceKey, (renderOptions: RenderOptions) => string
   octavePosition: (renderOptions) => labelOf(OCTAVE_POSITIONS, renderOptions.octavePosition),
   octaveStyle: (renderOptions) => labelOf(OCTAVE_SYMBOLS, renderOptions.octaveStyle),
   laneColors: (renderOptions) => labelOf(COLORS, renderOptions.laneColors),
+  laneShade: (renderOptions) => labelOf(SHADES, renderOptions.laneShade),
   width: (renderOptions) => labelOf(WIDTHS, renderOptions.width),
   height: (renderOptions) => labelOf(HEIGHTS, renderOptions.height),
   rulerDetail: (renderOptions) => labelOf(RULER_DETAILS, renderOptions.rulerDetail),

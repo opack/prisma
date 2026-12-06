@@ -1,5 +1,5 @@
 /** Options de rendu et d'écoute, choisies dans le panneau « Options » et gardées dans le navigateur. */
-import type { LaneColors } from "../score/colors.ts";
+import type { LaneColors, LaneShade } from "../score/colors.ts";
 import type { SourceColors } from "../editor/sourceColors.ts";
 import type { ChordNames, ChordStyle, Height } from "../score/engrave.ts";
 import type { SimileDisplay } from "../playback/pedal.ts";
@@ -51,6 +51,8 @@ export type RenderOptions = {
   holdReminders: boolean;
   /** Couleur des couloirs (octaves ou cordes) : aucune (bandes grises alternées), ou une palette, dans l'ordre ou mélangée. */
   laneColors: LaneColors;
+  /** Fond des couloirs : pâle, vif (la couleur de son onglet), ou entre les deux ; sans couleurs, le gris d'un couloir sur deux plus ou moins soutenu. */
+  laneShade: LaneShade;
   /** Accords : leur nom, leurs notes Prisma empilées, ou les deux. */
   chords: ChordStyle;
   /** Nom des accords : en notation Prisma (« 10:m ») ou en anglais (« Am »). */
@@ -97,6 +99,7 @@ export const DEFAULT_OPTIONS: RenderOptions = {
   namesEverySystem: false,
   holdReminders: true,
   laneColors: "rainbow",
+  laneShade: "pale",
   chords: "both",
   chordNames: "prisma",
   scoreNames: "prisma",
@@ -144,7 +147,11 @@ export const LANE_COLORS: { value: LaneColors; label: string }[] = [
   { value: "rainbowMixed", label: "Arc-en-ciel mélangé" },
   { value: "muted", label: "Feutré" },
   { value: "mutedMixed", label: "Feutré mélangé" },
+  { value: "stickers", label: "Gommettes" },
+  { value: "stickersMixed", label: "Gommettes mélangées" },
 ];
+
+export const LANE_SHADES: LaneShade[] = ["pale", "medium", "vivid"];
 
 export const CHORD_STYLES: { value: ChordStyle; label: string; sample: string }[] = [
   { value: "name", label: "Nom", sample: "10:m" },
@@ -197,6 +204,7 @@ export function loadOptions(stored?: string | null): RenderOptions {
     const namesEverySystem = typeof raw.namesEverySystem === "boolean" ? raw.namesEverySystem : DEFAULT_OPTIONS.namesEverySystem;
     const holdReminders = typeof raw.holdReminders === "boolean" ? raw.holdReminders : DEFAULT_OPTIONS.holdReminders;
     const laneColors = LANE_COLORS.some((choice) => choice.value === raw.laneColors) ? raw.laneColors : DEFAULT_OPTIONS.laneColors;
+    const laneShade = LANE_SHADES.includes(raw.laneShade) ? raw.laneShade : DEFAULT_OPTIONS.laneShade;
     const chords = CHORD_STYLES.some((choice) => choice.value === raw.chords) ? raw.chords : DEFAULT_OPTIONS.chords;
     const chordNames = raw.chordNames === "english" || raw.chordNames === "prisma" ? raw.chordNames : DEFAULT_OPTIONS.chordNames;
     const scoreNames = ["prisma", "latin", "english"].includes(raw.scoreNames) ? raw.scoreNames : DEFAULT_OPTIONS.scoreNames;
@@ -233,6 +241,7 @@ export function loadOptions(stored?: string | null): RenderOptions {
       namesEverySystem,
       holdReminders,
       laneColors,
+      laneShade,
       chords,
       chordNames,
       scoreNames,

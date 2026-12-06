@@ -10,11 +10,11 @@ import { METRICS, PAGE, graceExtra, isPickSign, leadExtra } from "../engrave.ts"
 import type { PlacedSystem } from "../engrave.ts";
 import type { RenderOptions } from "../../options/options.ts";
 import { engravedNames } from "../../options/options.ts";
-import { laneTint } from "../colors.ts";
+import { grayTint, laneTint } from "../colors.ts";
 import { arpeggioPath } from "../geometry.ts";
 import { numberOf, octaveOffset, pitchClass, stringsOfStaff } from "../../../core/index.ts";
 import type { SystemRow } from "../../../core/index.ts";
-import { BAND, INK, TAB, WAVE } from "../drawing.ts";
+import { INK, WAVE } from "../drawing.ts";
 import Brace from "./Brace.vue";
 import ChordSymbols from "./ChordSymbols.vue";
 import LyricBand from "./LyricBand.vue";
@@ -42,8 +42,10 @@ const lanes = computed(() => {
 });
 
 // une couleur par octave (option), ou par corde, chacune la sienne ; sans palette, une bande grise un couloir sur deux
-const tint = (row: SystemRow) => laneTint(props.options.laneColors, row.string !== undefined ? 4 - row.string : octaveOffset(row.octave));
-const tabFill = (row: SystemRow) => tint(row)?.tab ?? TAB;
+const tint = (row: SystemRow) =>
+  laneTint(props.options.laneColors, row.string !== undefined ? 4 - row.string : octaveOffset(row.octave), props.options.laneShade);
+const gray = computed(() => grayTint(props.options.laneShade));
+const tabFill = (row: SystemRow) => tint(row)?.tab ?? gray.value.tab;
 // le nom d'une corde, celui de sa note à vide dans l'accordage (le capo n'y change rien, comme pour
 // le guitariste), selon l'option des noms de notes de la partition ; en Prisma, aucun : un numéro à côté
 // de celui de la corde se lirait comme une case
@@ -58,7 +60,7 @@ const bands = computed(() =>
   placed.value.sys.staves.flatMap((systemStaff, staff) => {
     const alternate = alternating(systemStaff.rows);
     return systemStaff.rows.flatMap((row, index) => {
-      const fill = tint(row)?.band ?? (alternate[index] ? BAND : undefined);
+      const fill = tint(row)?.band ?? (alternate[index] ? gray.value.band : undefined);
       return fill
         ? lanes.value.map(([from, to], span) => ({
             key: `${staff}-${index}-${span}`,

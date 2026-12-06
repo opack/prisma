@@ -55,6 +55,19 @@ test.describe("les options", () => {
     await expect(drawer(page).getByRole("combobox", { name: "Couleurs" })).toBeVisible();
   });
 
+  test("l'intensité vive donne aux couloirs la couleur de leur onglet", async ({ page }) => {
+    await openApp(page, { source: CLAIR_SECTIONS, editing: false });
+    // l'octave 0 de l'arc-en-ciel : son onglet est vert soutenu, son couloir vert pâle
+    const green = page.locator('.page rect[fill="#c7e6bf"]');
+    const tabs = await green.count();
+    expect(tabs).toBeGreaterThan(0);
+    await page.getByRole("button", { name: "Options", exact: true }).click();
+    await drawer(page).getByRole("tab", { name: "Couloirs" }).click();
+    await drawer(page).getByRole("combobox", { name: "Intensité" }).selectOption({ label: "Vive" });
+    await expect(drawer(page)).toContainText("le couloir de la couleur de son onglet");
+    await expect.poll(() => green.count()).toBeGreaterThan(tabs);
+  });
+
   test("côté partition, une option se définit pour elle seule, puis se retire", async ({ page }) => {
     await openApp(page, { source: CLAIR_SECTIONS });
     await page.getByRole("button", { name: "Options", exact: true }).click();
