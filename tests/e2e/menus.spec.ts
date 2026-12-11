@@ -89,7 +89,7 @@ test.describe("la barre des menus", () => {
     await expect.poll(calls).toEqual(["request screen", "release"]);
   });
 
-  test("garder l'écran allumé : un refus de l'appareil est dit", async ({ page }) => {
+  test("garder l'écran allumé : un refus de l'appareil est dit, et la coche s'enlève", async ({ page }) => {
     await page.addInitScript(() =>
       Object.defineProperty(navigator, "wakeLock", {
         value: { request: () => Promise.reject(new DOMException("économie de batterie", "NotAllowedError")) },
@@ -98,6 +98,8 @@ test.describe("la barre des menus", () => {
     await openApp(page, { source: CLAIR_SECTIONS });
     await chooseMenu(page, "Affichage", "Garder l'écran allumé");
     await expect(page.getByText(/Impossible de garder l'écran allumé/)).toBeVisible();
+    await page.getByRole("button", { name: "Affichage", exact: true }).click();
+    await expect(page.getByRole("menuitemcheckbox", { name: /Garder l'écran allumé/ })).not.toBeChecked();
   });
 
   test("garder l'écran allumé n'est pas proposé quand le navigateur ne sait pas le faire", async ({ page }) => {
