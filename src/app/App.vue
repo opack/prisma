@@ -66,6 +66,7 @@ import BackButton from "./ui/button/BackButton.vue";
 import ScrollBackButton from "./ui/ScrollBackButton.vue";
 import { useAppUpdate } from "./ui/useAppUpdate.ts";
 import { useFullScreen } from "./ui/useFullScreen.ts";
+import { useKeepAwake } from "./ui/useKeepAwake.ts";
 import { useNotice } from "./ui/useNotice.ts";
 import { useShortcuts } from "./useShortcuts.ts";
 
@@ -117,6 +118,7 @@ const sharing = useShare({
 const qrSharing = useQrCode({ prepared: sharing.prepared, onPage: computed(() => options.value.qrCode), notify });
 const conversion = useConversion(source, doc.rewrite, notify);
 const { fullScreen, toggle: toggleFullScreen } = useFullScreen(notify);
+const awake = useKeepAwake(notify);
 
 const score = computed(() => doc.engraved.value.score);
 // le QR code en fin de partition : sa place suit sa densité (son nombre de modules), pas son contenu
@@ -181,6 +183,7 @@ const menus = computed(() =>
     setView,
     zoomBy,
     fullScreen: { on: fullScreen.value, toggle: toggleFullScreen },
+    keepAwake: awake.supported.value ? { on: awake.keepAwake.value, toggle: awake.toggle } : undefined,
     guide: { shown: panel.value === "guide", toggle: () => togglePanel("guide") },
   }),
 );

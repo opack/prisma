@@ -2,6 +2,10 @@
 
 Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en haut.
 
+## 0.11.0 — 11 décembre 2026
+
+- Affichage › Garder l'écran allumé : tant que Prisma est à l'écran, votre tablette ou votre téléphone ne se met plus en veille pendant que vous jouez. Le choix est retenu sur cet appareil ; l'entrée n'apparaît pas si votre navigateur ne sait pas le faire.
+
 ## 0.10.0 — 6 décembre 2026
 
 - Une nouvelle palette, « Gommettes » (Options, onglet Couloirs), dans l'ordre ou mélangée : neuf couleurs simples à nommer (gris, marron, violet, bleu, vert, jaune, orange, rouge, rose), une par octave, à reporter en gommettes sur votre clavier pour retrouver une octave d'un coup d'œil.

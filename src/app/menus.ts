@@ -27,6 +27,8 @@ type Ctx = {
   setView: (patch: Partial<View>) => void;
   zoomBy: (dir: 1 | -1) => void;
   fullScreen: { on: boolean; toggle: () => void };
+  /** L'écran gardé allumé ; absent quand le navigateur ne sait pas le faire. */
+  keepAwake?: { on: boolean; toggle: () => void };
   guide: { shown: boolean; toggle: () => void };
 };
 
@@ -75,6 +77,7 @@ export function appMenus(ctx: Ctx): MenuDef[] {
         { label: "Éditeur", onSelect: ctx.editor.toggle, checked: ctx.editor.on, shortcut: "Ctrl+E" },
         { label: "Piste de lecture", onSelect: () => ctx.setView({ progress: !view.progress }), checked: view.progress },
         { label: "Plein écran", onSelect: ctx.fullScreen.toggle, checked: ctx.fullScreen.on, shortcut: "F11" },
+        ...(ctx.keepAwake ? [{ label: "Garder l'écran allumé", onSelect: ctx.keepAwake.toggle, checked: ctx.keepAwake.on }] : []),
         "separator",
         {
           label: "Zoom avant",
