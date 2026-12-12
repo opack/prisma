@@ -160,6 +160,7 @@ const arpeggios = computed(() => {
         :centered="options.notePosition === 'center'"
         :articulations="articulationsOf(placed, staff, index)"
         :reminders="options.holdReminders"
+        :beat-accent="options.beatAccent"
         :tech-top="placed.staves[staff].techTop"
       />
     </template>

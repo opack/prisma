@@ -44,6 +44,21 @@ test.describe("les options", () => {
     expect((await last.boundingBox())!.y).toBeLessThan(before.y);
   });
 
+  test("temps accentués : les notes entre deux temps passent en normal", async ({ page }) => {
+    // « Greensleeves » : des temps coupés en deux, une note sur la seconde moitié
+    await openApp(page, { source: GREENSLEEVES_CHORDS, editing: false });
+    const offbeat = page.locator('.page text[font-weight="400"]');
+    await expect(offbeat).toHaveCount(0);
+    await page.getByRole("button", { name: "Options", exact: true }).click();
+    await drawer(page).getByRole("tab", { name: "Notes" }).click();
+    await drawer(page)
+      .getByRole("checkbox", { name: /Accentuer les notes sur les temps/ })
+      .check();
+    await expect(drawer(page)).toContainText("en gras sur un temps, en normal entre deux");
+    await expect.poll(() => offbeat.count()).toBeGreaterThan(0);
+    await expect(page.locator('.page text[font-weight="600"]').first()).toBeVisible();
+  });
+
   test("les onglets rangent les réglages", async ({ page }) => {
     await openApp(page, { source: CLAIR_SECTIONS });
     await page.getByRole("button", { name: "Options", exact: true }).click();

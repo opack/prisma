@@ -734,6 +734,7 @@ const ENGRAVINGS: [string, string, Record<string, unknown>?][] = [
   ["gymnopedie-blanc-et-gris-vive", GYMNOPEDIE, { laneColors: "none", laneShade: "vivid" }],
   ["greensleeves-grilles", GREENSLEEVES_CHORDS, { chords: "grid", chordChart: true }],
   ["techniques", TECHNIQUES],
+  ["greensleeves-temps-accentues", GREENSLEEVES_CHORDS, { beatAccent: true }],
   ["clair-qr-code", CLAIR_SECTIONS, { qrCode: true }],
   ["greensleeves-noms", GREENSLEEVES_CHORDS.replace(/^---\n/, "---\nkey: Am\n"), { scoreNames: "latin" }],
 ];

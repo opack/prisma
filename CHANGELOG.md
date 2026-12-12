@@ -2,6 +2,10 @@
 
 Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en haut.
 
+## 0.12.0 — 12 décembre 2026
+
+- Options › Notes › Temps : accentuez les notes qui tombent sur un temps. Elles restent en gras, celles qui tombent entre deux temps s'écrivent en normal : vous lisez les temps d'un coup d'œil, sans suivre la règle. Sur la partition imprimée aussi, et pour un morceau seul si vous le voulez.
+
 ## 0.11.0 — 11 décembre 2026
 
 - Affichage › Garder l'écran allumé : tant que Prisma est à l'écran, votre tablette ou votre téléphone ne se met plus en veille pendant que vous jouez. Le choix est retenu sur cet appareil ; l'entrée n'apparaît pas si votre navigateur ne sait pas le faire.
