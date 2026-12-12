@@ -188,5 +188,6 @@ export const DESCRIBE: Record<PieceKey, (renderOptions: RenderOptions) => string
   rulerDetail: (renderOptions) => labelOf(RULER_DETAILS, renderOptions.rulerDetail),
   notePosition: (renderOptions) => labelOf(NOTE_POSITIONS, renderOptions.notePosition),
   holdReminders: (renderOptions) => (renderOptions.holdReminders ? "rappelée" : "trait seul"),
+  beatAccent: (renderOptions) => (renderOptions.beatAccent ? "accentués" : "uniformes"),
   fingerings: (renderOptions) => (renderOptions.fingerings ? "affichés" : "masqués"),
 };

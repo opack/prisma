@@ -25,6 +25,8 @@ const props = defineProps<{
   baseline: number;
   middle: number;
   articulations: string[];
+  /** La graisse de la case (voir noteWeight). */
+  weight: number;
   /** Le haut de la bande du médiator et des bends, au-dessus des cordes. */
   techTop: number;
 }>();
@@ -71,7 +73,7 @@ const drawing = computed(() => {
 
 <template>
   <g>
-    <text :x="drawing.labelX" :y="baseline" :font-size="technique.harmonic ? 2.8 : 3.3" font-weight="600" :fill="INK">{{
+    <text :x="drawing.labelX" :y="baseline" :font-size="technique.harmonic ? 2.8 : 3.3" :font-weight="weight" :fill="INK">{{
       technique.label
     }}</text>
     <Articulations :signs="articulations" :cx="drawing.articulationX" :cy="top - 0.05" />
