@@ -83,6 +83,39 @@ test.describe("les options", () => {
     await expect.poll(() => green.count()).toBeGreaterThan(tabs);
   });
 
+  test("barres de mesure : entières, dans la règle seulement, ou aucune", async ({ page }) => {
+    await openApp(page, { source: CLAIR_SECTIONS, editing: false });
+    // une barre simple : un trait noir fin ; dans la règle, il s'arrête sous les numéros des temps
+    const bars = page.locator('.page line[stroke="#1b1d1f"][stroke-width="0.3"]');
+    const height = async () => {
+      const box = (await bars.first().boundingBox())!;
+      return box.height;
+    };
+    await expect(bars).not.toHaveCount(0);
+    const full = await height();
+    await page.getByRole("button", { name: "Options", exact: true }).click();
+    await drawer(page).getByRole("tab", { name: "Partition" }).click();
+    const choice = drawer(page).getByRole("combobox", { name: "Barres de mesure" });
+    await choice.selectOption({ label: "Dans la règle" });
+    await expect(drawer(page)).toContainText("seulement dans la règle de comptage");
+    await expect.poll(height).toBeLessThan(full / 2);
+    await choice.selectOption({ label: "Aucune" });
+    await expect(bars).toHaveCount(0);
+  });
+
+  test("un trait fin peut séparer les couloirs", async ({ page }) => {
+    await openApp(page, { source: CLAIR_SECTIONS, editing: false });
+    const lines = page.locator('.page line[stroke="#c9cdd1"]');
+    const before = await lines.count();
+    await page.getByRole("button", { name: "Options", exact: true }).click();
+    await drawer(page).getByRole("tab", { name: "Couloirs" }).click();
+    await drawer(page)
+      .getByRole("checkbox", { name: /Séparer les couloirs d'un trait fin/ })
+      .check();
+    await expect(drawer(page)).toContainText("un trait clair entre deux couloirs");
+    await expect.poll(() => lines.count()).toBeGreaterThan(before);
+  });
+
   test("côté partition, une option se définit pour elle seule, puis se retire", async ({ page }) => {
     await openApp(page, { source: CLAIR_SECTIONS });
     await page.getByRole("button", { name: "Options", exact: true }).click();

@@ -14,7 +14,7 @@ import { grayTint, laneTint } from "../colors.ts";
 import { arpeggioPath } from "../geometry.ts";
 import { numberOf, octaveOffset, pitchClass, stringsOfStaff } from "../../../core/index.ts";
 import type { SystemRow } from "../../../core/index.ts";
-import { INK, WAVE } from "../drawing.ts";
+import { GRID_WIDTH, INK, LIGHT, WAVE } from "../drawing.ts";
 import Brace from "./Brace.vue";
 import ChordSymbols from "./ChordSymbols.vue";
 import LyricBand from "./LyricBand.vue";
@@ -26,7 +26,7 @@ import Ruler from "./Ruler.vue";
 import SlurBand from "./SlurBand.vue";
 import SystemMarks from "./SystemMarks.vue";
 import VoiceBand from "./VoiceBand.vue";
-import { alternating, articulationsOf, attacks, edges, laneSpans, onPage, rowTop } from "./system.ts";
+import { alternating, articulationsOf, attacks, edges, laneSpans, onPage, rowTop, startsLane } from "./system.ts";
 
 const props = defineProps<{
   system: PlacedSystem;
@@ -72,6 +72,19 @@ const bands = computed(() =>
         : [];
     });
   }),
+);
+
+/** Les traits entre deux couloirs (option), par-dessus leurs fonds : au haut de chaque couloir, sauf le premier. */
+const laneLines = computed(() =>
+  props.options.laneLines
+    ? placed.value.sys.staves.flatMap((systemStaff, staff) =>
+        systemStaff.rows.flatMap((row, index) =>
+          index > 0 && startsLane(row)
+            ? lanes.value.map(([from, to], span) => ({ key: `${staff}-${index}-${span}`, from, to, y: rowTop(placed.value, staff, index) }))
+            : [],
+        ),
+      )
+    : [],
 );
 
 const parts = computed(() =>
@@ -150,6 +163,16 @@ const arpeggios = computed(() => {
       :string-name="stringName(staff)"
     />
     <rect v-for="band in bands" :key="band.key" :x="band.x" :y="band.y" :width="band.width" :height="placed.rowH" :fill="band.fill" />
+    <line
+      v-for="line in laneLines"
+      :key="line.key"
+      :x1="line.from"
+      :x2="line.to"
+      :y1="line.y"
+      :y2="line.y"
+      :stroke="LIGHT"
+      :stroke-width="GRID_WIDTH"
+    />
     <template v-for="(systemStaff, staff) in placed.sys.staves" :key="'r' + staff">
       <NoteRow
         v-for="(row, index) in systemStaff.rows"
@@ -189,7 +212,7 @@ const arpeggios = computed(() => {
       </template>
     </template>
     <path v-for="(arpeggio, index) in arpeggios" :key="'arp' + index" :d="arpeggio" v-bind="WAVE" />
-    <PartBars v-for="(part, index) in placed.parts" :key="'bars' + index" :placed="placed" :part="part" />
+    <PartBars v-for="(part, index) in placed.parts" :key="'bars' + index" :placed="placed" :part="part" :bar-lines="options.barLines" />
     <g v-for="(systemStaff, staff) in placed.sys.staves" :key="'bands' + staff">
       <SlurBand
         v-if="placed.staves[staff].slurBand > 0"

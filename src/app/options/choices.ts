@@ -148,6 +148,16 @@ export const RULER_DETAILS: Option<RenderOptions["rulerDetail"]>[] = [
   },
 ];
 
+export const BAR_LINES: Option<RenderOptions["barLines"]>[] = [
+  { value: "full", label: "Entières", hint: "un trait fin sur toute la hauteur, de la règle à la dernière ligne" },
+  {
+    value: "ruler",
+    label: "Dans la règle",
+    hint: "le trait seulement dans la règle de comptage : les mesures se comptent, les notes respirent",
+  },
+  { value: "none", label: "Aucune", hint: "les mesures ne se lisent qu'au 1 de la règle ; reprises et fins de section restent marquées" },
+];
+
 export const WIDTHS: Option<RenderOptions["width"]>[] = [
   { value: "normal", label: "Normale", hint: "des cases larges, plus lisibles" },
   { value: "narrow", label: "Étroite", hint: "des cases étroites : plus de mesures sur une ligne" },
@@ -183,9 +193,11 @@ export const DESCRIBE: Record<PieceKey, (renderOptions: RenderOptions) => string
   octaveStyle: (renderOptions) => labelOf(OCTAVE_SYMBOLS, renderOptions.octaveStyle),
   laneColors: (renderOptions) => labelOf(COLORS, renderOptions.laneColors),
   laneShade: (renderOptions) => labelOf(SHADES, renderOptions.laneShade),
+  laneLines: (renderOptions) => (renderOptions.laneLines ? "séparés d'un trait" : "sans trait"),
   width: (renderOptions) => labelOf(WIDTHS, renderOptions.width),
   height: (renderOptions) => labelOf(HEIGHTS, renderOptions.height),
   rulerDetail: (renderOptions) => labelOf(RULER_DETAILS, renderOptions.rulerDetail),
+  barLines: (renderOptions) => labelOf(BAR_LINES, renderOptions.barLines),
   notePosition: (renderOptions) => labelOf(NOTE_POSITIONS, renderOptions.notePosition),
   holdReminders: (renderOptions) => (renderOptions.holdReminders ? "rappelée" : "trait seul"),
   beatAccent: (renderOptions) => (renderOptions.beatAccent ? "accentués" : "uniformes"),
