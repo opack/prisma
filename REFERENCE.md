@@ -67,7 +67,7 @@ Chaque ligne de notes appartient à une octave, indiquée à gauche :
 
 La partition les montre dans un onglet à gauche (▲1, 0, ▼1). Les lignes d'une même octave forment un **couloir** ; les couloirs sont rangés de l'aigu (en haut) au grave (en bas).
 
-Pour apprendre à situer les octaves, l'application peut donner à chaque couloir une couleur pâle, toujours la même pour une octave donnée, dans tous les morceaux (option « Couleurs », onglet Couloirs) : on peut alors coller des pastilles de la même couleur sur l'instrument. Le numéro d'octave reste affiché, pour une impression en noir et blanc.
+Pour apprendre à situer les octaves, l'application peut donner à chaque couloir une couleur pâle, toujours la même pour une octave donnée, dans tous les morceaux (option « Couleurs », onglet Couloirs) : on peut alors coller des pastilles de la même couleur sur l'instrument. Le numéro d'octave reste affiché, pour une impression en noir et blanc ; un trait fin peut aussi séparer les couloirs (option « Traits », onglet Couloirs), avec ou sans couleurs.
 
 Ce système remplace les clés (*sol*, *fa*, *ut*), les portées, les lignes supplémentaires et les « 8va » : l'octave de chaque note est écrite sur sa ligne, une fois pour toutes.
 
@@ -224,6 +224,8 @@ En 4/4 : `1  *` pour des croches, `1  .  *  .` pour des doubles croches. En 6/8 
 La partition montre les cases écrites dans le texte, même celles où rien ne commence ; un temps tenu peut n'en garder qu'une. Pour voir tout le découpage en lisant, l'application peut détailler la règle de la partition (Options › Partition › Règle) : chaque temps coupé au moins jusqu'au `*`, ou jusqu'au `.`, même sans attaque. Une note tenue y montre son trait case par case. Le texte, lui, ne change pas.
 
 Pour lire les temps sans regarder la règle, l'application peut aussi accentuer les notes qui tombent sur un temps (Options › Notes › Temps) : elles restent en gras, celles qui tombent entre deux temps s'écrivent en normal, et les traits de tenue s'affinent.
+
+Les barres de mesure sont des traits fins. Pour alléger encore la page, l'application peut ne les garder que dans la règle de comptage, où elles aident à compter les mesures, ou les retirer (Options › Partition › Barres de mesure). Les reprises et les fins de section restent marquées.
 
 Pour écrire sur un découpage plus fin, double-cliquez sur la règle de la partition : le temps se divise en 2 ou en 3 puis plus finement, ou se referme, d'un coup, jusqu'au niveau dont les notes ont besoin. Le texte suit, sur toutes les lignes du système. Dans l'éditeur, Ctrl+Espace sur un temps de la règle propose les mêmes découpages.
 

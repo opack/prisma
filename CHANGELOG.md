@@ -2,6 +2,12 @@
 
 Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en haut.
 
+## 0.13.0 — 13 décembre 2026
+
+- Les barres de mesure s'affinent : la page est plus calme, les reprises et les fins de section restent épaisses.
+- Options › Partition › Barres de mesure : gardez-les entières, seulement dans la règle de comptage (vous comptez toujours les mesures, les notes respirent), ou retirez-les.
+- Options › Couloirs › Traits : séparez les couloirs d'un trait fin, avec ou sans leurs couleurs ; utile pour imprimer en noir et blanc.
+
 ## 0.12.1 — 13 décembre 2026
 
 - Temps accentués : les traits de tenue s'affinent aussi, pour que les notes sur les temps ressortent mieux.

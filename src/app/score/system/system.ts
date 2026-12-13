@@ -61,13 +61,34 @@ export function laneSpans(placed: PlacedSystem, from: number, to: number): [numb
 /** Le haut d'une ligne de notes d'une portée (le système placé sur la page). */
 export const rowTop = (placed: PlacedSystem, staff: number, index: number) => placed.staves[staff].rowsTop + index * placed.rowH;
 
+/** La ligne commence un couloir : un groupe d'octave, ou une corde. */
+export const startsLane = (row: SystemRow) => row.showOctave || row.string !== undefined;
+
 /** Les bandes alternées par groupe d'octave (ou par corde) : true pour les groupes de rang impair. */
 export function alternating(rows: SystemRow[]): boolean[] {
   let group = -1;
   return rows.map((row) => {
-    if (row.showOctave || row.string !== undefined) group++;
+    if (startsLane(row)) group++;
     return group % 2 === 1;
   });
+}
+
+/**
+ * Une barre de mesure simple, celle que l'option des barres allège : ni reprise, ni fin de section
+ * ou de morceau, ni le bord droit du système, qui ferme les couloirs.
+ */
+export function isPlainBar(sys: System, index: number): boolean {
+  const column = sys.columns[index];
+  return (
+    column.kind === "barSep" &&
+    index < sys.columns.length - 1 &&
+    !column.endRepeat &&
+    !column.startRepeat &&
+    !column.lead &&
+    !column.final &&
+    !column.section &&
+    !column.spaced
+  );
 }
 
 /** La case commence un temps : c'est la première du temps, celle de son numéro sur la règle. */

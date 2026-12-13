@@ -22,6 +22,8 @@ export type OctaveStyle = "arrow" | "sign" | "triangle";
 export type OctavePosition = "top" | "center";
 export type NotePosition = "top" | "center" | "aligned" | "ordered" | "fixed";
 export type Width = "normal" | "narrow";
+/** Les barres de mesure simples : entières, seulement dans la règle de comptage, ou aucune. */
+export type BarLines = "full" | "ruler" | "none";
 
 export type RenderOptions = {
   /** Marque des octaves : flèche (↑1), signe (+1) ou triangle (▲1). */
@@ -51,6 +53,14 @@ export type RenderOptions = {
   holdReminders: boolean;
   /** Accentuer les temps : les notes qui tombent sur un temps restent grasses, les autres s'écrivent en normal. */
   beatAccent: boolean;
+  /**
+   * Barres de mesure : un trait fin sur toute la hauteur, seulement dans la règle de comptage (pour
+   * compter les mesures), ou aucune (le trait clair d'un temps). Les reprises, les fins de section et
+   * de morceau ne changent pas.
+   */
+  barLines: BarLines;
+  /** Un trait fin entre deux couloirs, avec ou sans leurs couleurs. */
+  laneLines: boolean;
   /** Couleur des couloirs (octaves ou cordes) : aucune (bandes grises alternées), ou une palette, dans l'ordre ou mélangée. */
   laneColors: LaneColors;
   /** Fond des couloirs : pâle, vif (la couleur de son onglet), ou entre les deux ; sans couleurs, le gris d'un couloir sur deux plus ou moins soutenu. */
@@ -101,6 +111,8 @@ export const DEFAULT_OPTIONS: RenderOptions = {
   namesEverySystem: false,
   holdReminders: true,
   beatAccent: false,
+  barLines: "full",
+  laneLines: false,
   laneColors: "rainbow",
   laneShade: "pale",
   chords: "both",
@@ -165,6 +177,8 @@ export const CHORD_STYLES: { value: ChordStyle; label: string; sample: string }[
 
 export const RULER_DETAILS: RulerDetail[] = ["written", "division", "subdivision"];
 
+export const BAR_LINES: BarLines[] = ["full", "ruler", "none"];
+
 export type SectionLayout = "newLine" | "inline";
 export const SECTION_LAYOUTS: { value: SectionLayout; label: string }[] = [
   { value: "newLine", label: "À la ligne" },
@@ -207,6 +221,8 @@ export function loadOptions(stored?: string | null): RenderOptions {
     const namesEverySystem = typeof raw.namesEverySystem === "boolean" ? raw.namesEverySystem : DEFAULT_OPTIONS.namesEverySystem;
     const holdReminders = typeof raw.holdReminders === "boolean" ? raw.holdReminders : DEFAULT_OPTIONS.holdReminders;
     const beatAccent = typeof raw.beatAccent === "boolean" ? raw.beatAccent : DEFAULT_OPTIONS.beatAccent;
+    const barLines = BAR_LINES.includes(raw.barLines) ? raw.barLines : DEFAULT_OPTIONS.barLines;
+    const laneLines = typeof raw.laneLines === "boolean" ? raw.laneLines : DEFAULT_OPTIONS.laneLines;
     const laneColors = LANE_COLORS.some((choice) => choice.value === raw.laneColors) ? raw.laneColors : DEFAULT_OPTIONS.laneColors;
     const laneShade = LANE_SHADES.includes(raw.laneShade) ? raw.laneShade : DEFAULT_OPTIONS.laneShade;
     const chords = CHORD_STYLES.some((choice) => choice.value === raw.chords) ? raw.chords : DEFAULT_OPTIONS.chords;
@@ -245,6 +261,8 @@ export function loadOptions(stored?: string | null): RenderOptions {
       namesEverySystem,
       holdReminders,
       beatAccent,
+      barLines,
+      laneLines,
       laneColors,
       laneShade,
       chords,

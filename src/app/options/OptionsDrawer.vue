@@ -12,6 +12,7 @@
 import { useStorage } from "@vueuse/core";
 import { computed, provide } from "vue";
 import {
+  BAR_LINES,
   CHORDS,
   CHORD_NAMES,
   SCORE_NAMES,
@@ -234,6 +235,7 @@ const defineAll = () => settings.setPieceOptions(Object.fromEntries(PIECE_KEYS.m
           piece-key="namesEverySystem"
         />
         <OptionChoice id="ruler-detail" v-model="values.rulerDetail" label="Règle" :options="RULER_DETAILS" piece-key="rulerDetail" />
+        <OptionChoice id="bar-lines" v-model="values.barLines" label="Barres de mesure" :options="BAR_LINES" piece-key="barLines" />
         <OptionChoice id="sections" v-model="values.sections" label="Sections" :options="SECTIONS" piece-key="sections" />
         <OptionChoice id="simile" v-model="values.simile" label="Ped. simile" :options="SIMILE" piece-key="simile" />
       </template>
@@ -251,6 +253,18 @@ const defineAll = () => settings.setPieceOptions(Object.fromEntries(PIECE_KEYS.m
           <template #icon="{ value }"><LaneFlag :colors="value" /></template>
         </OptionChoice>
         <OptionChoice id="lane-shade" v-model="values.laneShade" label="Intensité" :options="SHADES" piece-key="laneShade" />
+        <OptionCheck
+          id="lane-lines"
+          v-model="values.laneLines"
+          label="Traits"
+          text="Séparer les couloirs d'un trait fin"
+          :hint="
+            values.laneLines
+              ? 'un trait clair entre deux couloirs, avec ou sans leurs couleurs'
+              : 'les couloirs séparés par leurs seules couleurs'
+          "
+          piece-key="laneLines"
+        />
       </template>
 
       <template v-else-if="tab === 'notes'">
