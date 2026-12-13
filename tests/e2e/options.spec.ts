@@ -54,7 +54,7 @@ test.describe("les options", () => {
     await drawer(page)
       .getByRole("checkbox", { name: /Accentuer les notes sur les temps/ })
       .check();
-    await expect(drawer(page)).toContainText("en gras sur un temps, en normal entre deux");
+    await expect(drawer(page)).toContainText("en gras sur un temps, en normal entre deux, les tenues en trait fin");
     await expect.poll(() => offbeat.count()).toBeGreaterThan(0);
     await expect(page.locator('.page text[font-weight="600"]').first()).toBeVisible();
   });

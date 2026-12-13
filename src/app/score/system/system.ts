@@ -7,7 +7,7 @@ import { METRICS, PAGE, isPickSign } from "../engrave.ts";
 import type { PlacedSystem } from "../engrave.ts";
 import { spacedWidths } from "../geometry.ts";
 import type { System, SystemRow } from "../../../core/index.ts";
-import { NOTE_WEIGHT, OFFBEAT_WEIGHT } from "../drawing.ts";
+import { HOLD_WIDTH, NOTE_WEIGHT, OFFBEAT_WEIGHT, THIN_HOLD_WIDTH } from "../drawing.ts";
 
 /**
  * Le système placé sur la page : la disposition verticale, calculée depuis le haut du système,
@@ -79,6 +79,9 @@ export function onBeat(sys: System, anchor: number): boolean {
 /** La graisse d'une note : grasse, ou avec les temps accentués (option), en normal hors des temps. */
 export const noteWeight = (sys: System, anchor: number, beatAccent: boolean) =>
   !beatAccent || onBeat(sys, anchor) ? NOTE_WEIGHT : OFFBEAT_WEIGHT;
+
+/** L'épaisseur d'un trait de tenue : fin avec les temps accentués (option), où seules les notes des temps restent grasses. */
+export const holdWidth = (beatAccent: boolean) => (beatAccent ? THIN_HOLD_WIDTH : HOLD_WIDTH);
 
 /** Une note attaquée dans la case (pas une tenue). */
 export const attacks = (row: SystemRow, anchor: number) => !!row.cells[anchor] && !row.cells[anchor].startsWith("-");

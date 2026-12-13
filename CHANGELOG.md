@@ -2,6 +2,10 @@
 
 Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en haut.
 
+## 0.12.1 — 13 décembre 2026
+
+- Temps accentués : les traits de tenue s'affinent aussi, pour que les notes sur les temps ressortent mieux.
+
 ## 0.12.0 — 12 décembre 2026
 
 - Options › Notes › Temps : accentuez les notes qui tombent sur un temps. Elles restent en gras, celles qui tombent entre deux temps s'écrivent en normal : vous lisez les temps d'un coup d'œil, sans suivre la règle. Sur la partition imprimée aussi, et pour un morceau seul si vous le voulez.
