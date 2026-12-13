@@ -30,6 +30,7 @@ export const PIECE_KEYS = [
   "rulerDetail",
   "notePosition",
   "holdReminders",
+  "beatAccent",
   "fingerings",
 ] as const;
 export type PieceKey = (typeof PIECE_KEYS)[number];

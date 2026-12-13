@@ -2,7 +2,8 @@
 /**
  * Une ligne de notes : ses petites notes, puis case par case la note (son numéro), sa tenue (un
  * trait), sa trille (un trait ondulé), ou sur une corde sa technique. Une note commencée au système
- * précédent rappelle, en gris, la note tenue (option).
+ * précédent rappelle, en gris, la note tenue (option). Avec les temps accentués (option), une note
+ * hors des temps s'écrit en normal : les notes grasses marquent les temps.
  */
 import { computed } from "vue";
 import { METRICS, graceSlotW, leadExtra, techniqueOf } from "../engrave.ts";
@@ -12,6 +13,7 @@ import { FINGER_MARK, TRILL_MARK } from "../../../core/index.ts";
 import type { StringCell as StringCellType, SystemRow } from "../../../core/index.ts";
 import { GRACE, GREY, INK, WAVE } from "../drawing.ts";
 import AnnotatedNote from "./AnnotatedNote.vue";
+import { noteWeight } from "./system.ts";
 import StringCell from "./StringCell.vue";
 
 const props = defineProps<{
@@ -24,6 +26,8 @@ const props = defineProps<{
   articulations: Map<number, string[]>;
   /** Rappeler la note tenue depuis le système précédent (« — 8 »). */
   reminders: boolean;
+  /** Accentuer les temps : les notes qui n'y tombent pas s'écrivent en normal. */
+  beatAccent: boolean;
   techTop: number;
 }>();
 
@@ -44,8 +48,11 @@ const graces = computed(() => {
   });
 });
 
-/** Une case dessinée : sa sorte, et sa place (le début de la note, la fin de sa case, le haut de sa ligne, la ligne de ses chiffres et son milieu). */
-type Place = { anchor: number; cell: string; x: number; cellEnd: number; top: number; baseline: number; middle: number };
+/**
+ * Une case dessinée : sa sorte, sa place (le début de la note, la fin de sa case, le haut de sa ligne,
+ * la ligne de ses chiffres et son milieu), et la graisse de sa note.
+ */
+type Place = { anchor: number; cell: string; x: number; cellEnd: number; top: number; baseline: number; middle: number; weight: number };
 type DrawnCell = Place &
   (
     | { kind: "trill"; wave: string }
@@ -57,7 +64,7 @@ type DrawnCell = Place &
   );
 
 const cells = computed(() => {
-  const { placed, row, y, reminders } = props;
+  const { placed, row, y, reminders, beatAccent } = props;
   const { sys, xs, ws } = placed;
   return row.cells.flatMap((cell, anchor): DrawnCell[] => {
     if (!cell) return [];
@@ -68,7 +75,16 @@ const cells = computed(() => {
     const x = xs[column] + extra;
     const cellEnd = xs[column] + ws[column];
     const width = ws[column] - extra;
-    const place = { anchor, cell, x, cellEnd, top: y + dy, baseline: baseline.value + dy, middle: y + dy + placed.rowH / 2 };
+    const place = {
+      anchor,
+      cell,
+      x,
+      cellEnd,
+      top: y + dy,
+      baseline: baseline.value + dy,
+      middle: y + dy + placed.rowH / 2,
+      weight: noteWeight(sys, anchor, beatAccent),
+    };
     // trille : la note, sa voisine en petit, puis un trait ondulé sur toute sa durée
     if (row.trill[anchor] && cell === "-") return [{ ...place, kind: "trill", wave: trillPath(xs[column], cellEnd, place.middle) }];
     const articulations = !cell.startsWith("-") ? props.articulations.get(anchor) : undefined;
@@ -110,6 +126,7 @@ const cells = computed(() => {
         :baseline="drawn.baseline"
         :middle="drawn.middle"
         :articulations="drawn.articulations"
+        :weight="drawn.weight"
         :tech-top="techTop"
       />
       <AnnotatedNote
@@ -121,6 +138,7 @@ const cells = computed(() => {
         :baseline="drawn.baseline"
         :middle="drawn.middle"
         :articulations="drawn.articulations"
+        :weight="drawn.weight"
       />
       <g v-else-if="drawn.kind === 'trillReminder'">
         <text :x="drawn.x + 0.5" :y="drawn.baseline" font-size="3.1" :fill="GREY">{{ "–" + drawn.cell.slice(1) }}</text>
@@ -139,7 +157,7 @@ const cells = computed(() => {
         <line :x1="drawn.x1" :x2="drawn.x2" :y1="drawn.middle" :y2="drawn.middle" :stroke="INK" stroke-width="0.32" />
         <text :x="drawn.x2 + 0.6" :y="drawn.baseline - 0.2" font-size="2.7" font-weight="600" :fill="GREY">{{ drawn.cell.slice(1) }}</text>
       </g>
-      <text v-else :x="drawn.x + 0.5" :y="drawn.baseline" font-size="3.3" font-weight="600" :fill="INK">{{ drawn.cell }}</text>
+      <text v-else :x="drawn.x + 0.5" :y="drawn.baseline" font-size="3.3" :font-weight="drawn.weight" :fill="INK">{{ drawn.cell }}</text>
     </template>
   </g>
 </template>

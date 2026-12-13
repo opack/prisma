@@ -272,6 +272,14 @@ const defineAll = () => settings.setPieceOptions(Object.fromEntries(PIECE_KEYS.m
           piece-key="holdReminders"
         />
         <OptionCheck
+          id="beat-accent"
+          v-model="values.beatAccent"
+          label="Temps"
+          text="Accentuer les notes sur les temps"
+          :hint="values.beatAccent ? 'en gras sur un temps, en normal entre deux' : 'toutes les notes en gras'"
+          piece-key="beatAccent"
+        />
+        <OptionCheck
           id="fingerings"
           v-model="values.fingerings"
           label="Doigtés"

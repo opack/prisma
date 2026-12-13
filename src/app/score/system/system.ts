@@ -1,11 +1,13 @@
 /**
  * Les calculs d'un système gravé, partagés par ses composants : sa place sur la page, ses bords,
- * les couloirs coupés par le blanc entre deux sections, les bandes alternées, les articulations.
+ * les couloirs coupés par le blanc entre deux sections, les bandes alternées, les articulations, les
+ * cases qui commencent un temps.
  */
 import { METRICS, PAGE, isPickSign } from "../engrave.ts";
 import type { PlacedSystem } from "../engrave.ts";
 import { spacedWidths } from "../geometry.ts";
-import type { SystemRow } from "../../../core/index.ts";
+import type { System, SystemRow } from "../../../core/index.ts";
+import { NOTE_WEIGHT, OFFBEAT_WEIGHT } from "../drawing.ts";
 
 /**
  * Le système placé sur la page : la disposition verticale, calculée depuis le haut du système,
@@ -67,6 +69,16 @@ export function alternating(rows: SystemRow[]): boolean[] {
     return group % 2 === 1;
   });
 }
+
+/** La case commence un temps : c'est la première du temps, celle de son numéro sur la règle. */
+export function onBeat(sys: System, anchor: number): boolean {
+  const column = sys.columns[sys.anchors[anchor]];
+  return column.kind === "anchor" && column.cellIndex === 0;
+}
+
+/** La graisse d'une note : grasse, ou avec les temps accentués (option), en normal hors des temps. */
+export const noteWeight = (sys: System, anchor: number, beatAccent: boolean) =>
+  !beatAccent || onBeat(sys, anchor) ? NOTE_WEIGHT : OFFBEAT_WEIGHT;
 
 /** Une note attaquée dans la case (pas une tenue). */
 export const attacks = (row: SystemRow, anchor: number) => !!row.cells[anchor] && !row.cells[anchor].startsWith("-");

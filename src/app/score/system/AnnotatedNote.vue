@@ -19,6 +19,8 @@ const props = defineProps<{
   baseline: number;
   middle: number;
   articulations: string[];
+  /** La graisse de la note (voir noteWeight). */
+  weight: number;
 }>();
 
 const drawing = computed(() => {
@@ -44,7 +46,7 @@ const drawing = computed(() => {
 
 <template>
   <g>
-    <text :x="x + 0.5" :y="baseline" font-size="3.3" font-weight="600" :fill="INK">{{ drawing.main }}</text>
+    <text :x="x + 0.5" :y="baseline" font-size="3.3" :font-weight="weight" :fill="INK">{{ drawing.main }}</text>
     <Articulations :signs="articulations" :cx="drawing.articulationX" :cy="top - 0.05" />
     <text v-if="drawing.aux" :x="drawing.auxX" :y="baseline - 1.05" font-size="2.3" font-weight="600" :fill="GRACE">{{ drawing.aux }}</text>
     <FingerBadge v-if="drawing.finger" :x="drawing.fingerX" :baseline="baseline" :finger="drawing.finger" />

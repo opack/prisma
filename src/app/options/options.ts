@@ -49,6 +49,8 @@ export type RenderOptions = {
   namesEverySystem: boolean;
   /** En début de ligne, rappeler la note tenue depuis la ligne précédente (« — 8 ») ; sinon le seul trait de tenue. */
   holdReminders: boolean;
+  /** Accentuer les temps : les notes qui tombent sur un temps restent grasses, les autres s'écrivent en normal. */
+  beatAccent: boolean;
   /** Couleur des couloirs (octaves ou cordes) : aucune (bandes grises alternées), ou une palette, dans l'ordre ou mélangée. */
   laneColors: LaneColors;
   /** Fond des couloirs : pâle, vif (la couleur de son onglet), ou entre les deux ; sans couleurs, le gris d'un couloir sur deux plus ou moins soutenu. */
@@ -98,6 +100,7 @@ export const DEFAULT_OPTIONS: RenderOptions = {
   fingerings: true,
   namesEverySystem: false,
   holdReminders: true,
+  beatAccent: false,
   laneColors: "rainbow",
   laneShade: "pale",
   chords: "both",
@@ -203,6 +206,7 @@ export function loadOptions(stored?: string | null): RenderOptions {
     const fingerings = typeof raw.fingerings === "boolean" ? raw.fingerings : DEFAULT_OPTIONS.fingerings;
     const namesEverySystem = typeof raw.namesEverySystem === "boolean" ? raw.namesEverySystem : DEFAULT_OPTIONS.namesEverySystem;
     const holdReminders = typeof raw.holdReminders === "boolean" ? raw.holdReminders : DEFAULT_OPTIONS.holdReminders;
+    const beatAccent = typeof raw.beatAccent === "boolean" ? raw.beatAccent : DEFAULT_OPTIONS.beatAccent;
     const laneColors = LANE_COLORS.some((choice) => choice.value === raw.laneColors) ? raw.laneColors : DEFAULT_OPTIONS.laneColors;
     const laneShade = LANE_SHADES.includes(raw.laneShade) ? raw.laneShade : DEFAULT_OPTIONS.laneShade;
     const chords = CHORD_STYLES.some((choice) => choice.value === raw.chords) ? raw.chords : DEFAULT_OPTIONS.chords;
@@ -240,6 +244,7 @@ export function loadOptions(stored?: string | null): RenderOptions {
       fingerings,
       namesEverySystem,
       holdReminders,
+      beatAccent,
       laneColors,
       laneShade,
       chords,

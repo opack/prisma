@@ -2,7 +2,8 @@
  * Les couleurs, les polices et les traits de la page gravée : ce que partagent ses composants.
  *
  * Trois sortes de chiffres, trois apparences :
- *  - notes : gras, noir, droit (la seule chose à jouer) ;
+ *  - notes : gras, noir, droit (la seule chose à jouer) ; avec les temps accentués (option), en
+ *    normal hors des temps, pour lire les temps sans la règle ;
  *  - temps : plus petits, italiques, gris ;
  *  - octaves : onglet pâle couvrant le groupe, chiffre gris foncé.
  */
@@ -13,6 +14,10 @@ export const LIGHT_TEXT = "#aeb3b8";
 export const TAB_TEXT = "#4a4f54";
 /** Les petites notes : gris foncé, entre les notes et les tenues. */
 export const GRACE = "#5a5f64";
+
+/** La graisse des notes ; celle d'une note hors des temps quand les temps sont accentués (option). */
+export const NOTE_WEIGHT = 600;
+export const OFFBEAT_WEIGHT = 400;
 
 export const FONT = `"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif`;
 /** Nuances en gras italique à empattements, comme sur une partition. */
