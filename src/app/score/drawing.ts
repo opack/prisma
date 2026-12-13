@@ -23,8 +23,8 @@ export const HOLD_WIDTH = 0.32;
 export const THIN_HOLD_WIDTH = 0.2;
 /** Les traits fins de la grille : entre deux temps, entre deux couloirs (option), en gris clair. */
 export const GRID_WIDTH = 0.22;
-/** Une barre de mesure simple : noire, un peu plus épaisse que la grille ; les reprises et les fins restent épaisses. */
-export const BAR_WIDTH = 0.3;
+/** Une barre de mesure simple : aussi fine que la grille, mais noire ; les reprises et les fins restent épaisses. */
+export const BAR_WIDTH = 0.22;
 
 export const FONT = `"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif`;
 /** Nuances en gras italique à empattements, comme sur une partition. */

@@ -85,13 +85,15 @@ test.describe("les options", () => {
 
   test("barres de mesure : entières, dans la règle seulement, ou aucune", async ({ page }) => {
     await openApp(page, { source: CLAIR_SECTIONS, editing: false });
-    // une barre simple : un trait noir fin ; dans la règle, il s'arrête sous les numéros des temps
-    const bars = page.locator('.page line[stroke="#1b1d1f"][stroke-width="0.3"]');
+    // une barre simple : un trait noir fin, comme le trait fin d'une reprise ou d'une fin ; dans la
+    // règle, il s'arrête sous les numéros des temps
+    const bars = page.locator('.page line[stroke="#1b1d1f"][stroke-width="0.22"]');
     const height = async () => {
       const box = (await bars.first().boundingBox())!;
       return box.height;
     };
-    await expect(bars).not.toHaveCount(0);
+    const count = await bars.count();
+    expect(count).toBeGreaterThan(0);
     const full = await height();
     await page.getByRole("button", { name: "Options", exact: true }).click();
     await drawer(page).getByRole("tab", { name: "Partition" }).click();
@@ -100,7 +102,8 @@ test.describe("les options", () => {
     await expect(drawer(page)).toContainText("seulement dans la règle de comptage");
     await expect.poll(height).toBeLessThan(full / 2);
     await choice.selectOption({ label: "Aucune" });
-    await expect(bars).toHaveCount(0);
+    // il ne reste que les traits fins des reprises et des fins
+    await expect.poll(() => bars.count()).toBeLessThan(count / 2);
   });
 
   test("un trait fin peut séparer les couloirs", async ({ page }) => {
