@@ -3,7 +3,7 @@
  * Une ligne de notes : ses petites notes, puis case par case la note (son numéro), sa tenue (un
  * trait), sa trille (un trait ondulé), ou sur une corde sa technique. Une note commencée au système
  * précédent rappelle, en gris, la note tenue (option). Avec les temps accentués (option), une note
- * hors des temps s'écrit en normal : les notes grasses marquent les temps.
+ * hors des temps s'écrit en normal et les traits de tenue s'affinent : les notes grasses marquent les temps.
  */
 import { computed } from "vue";
 import { METRICS, graceSlotW, leadExtra, techniqueOf } from "../engrave.ts";
@@ -13,7 +13,7 @@ import { FINGER_MARK, TRILL_MARK } from "../../../core/index.ts";
 import type { StringCell as StringCellType, SystemRow } from "../../../core/index.ts";
 import { GRACE, GREY, INK, WAVE } from "../drawing.ts";
 import AnnotatedNote from "./AnnotatedNote.vue";
-import { noteWeight } from "./system.ts";
+import { holdWidth, noteWeight } from "./system.ts";
 import StringCell from "./StringCell.vue";
 
 const props = defineProps<{
@@ -151,10 +151,10 @@ const cells = computed(() => {
         :y1="drawn.middle"
         :y2="drawn.middle"
         :stroke="INK"
-        stroke-width="0.32"
+        :stroke-width="holdWidth(beatAccent)"
       />
       <g v-else-if="drawn.kind === 'holdReminder'">
-        <line :x1="drawn.x1" :x2="drawn.x2" :y1="drawn.middle" :y2="drawn.middle" :stroke="INK" stroke-width="0.32" />
+        <line :x1="drawn.x1" :x2="drawn.x2" :y1="drawn.middle" :y2="drawn.middle" :stroke="INK" :stroke-width="holdWidth(beatAccent)" />
         <text :x="drawn.x2 + 0.6" :y="drawn.baseline - 0.2" font-size="2.7" font-weight="600" :fill="GREY">{{ drawn.cell.slice(1) }}</text>
       </g>
       <text v-else :x="drawn.x + 0.5" :y="drawn.baseline" font-size="3.3" :font-weight="drawn.weight" :fill="INK">{{ drawn.cell }}</text>

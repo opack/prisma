@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { layout, parsePrisma } from "../../../core/index.ts";
-import { NOTE_WEIGHT, OFFBEAT_WEIGHT } from "../drawing.ts";
-import { noteWeight, onBeat } from "../system/system.ts";
+import { HOLD_WIDTH, NOTE_WEIGHT, OFFBEAT_WEIGHT, THIN_HOLD_WIDTH } from "../drawing.ts";
+import { holdWidth, noteWeight, onBeat } from "../system/system.ts";
 
 // un temps d'une note, un temps en deux, un triolet
 const text = ["---", "format: 1", "---", "", "m1 |1  |2  *  |3  *  *  ||", "───┼───┼──────┼─────────┼┼", "0  |1  |3  5  |6  8  10 ||"].join(
@@ -29,5 +29,11 @@ describe("les notes sur les temps", () => {
 
   it("sans l'option, toutes les notes sont grasses", () => {
     expect(new Set(anchors.map((anchor) => noteWeight(system, anchor, false)))).toEqual(new Set([NOTE_WEIGHT]));
+  });
+
+  it("temps accentués : les traits de tenue s'affinent, pour laisser ressortir les notes grasses", () => {
+    expect(holdWidth(true)).toBe(THIN_HOLD_WIDTH);
+    expect(holdWidth(false)).toBe(HOLD_WIDTH);
+    expect(THIN_HOLD_WIDTH).toBeLessThan(HOLD_WIDTH);
   });
 });

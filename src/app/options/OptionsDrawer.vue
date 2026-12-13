@@ -276,7 +276,7 @@ const defineAll = () => settings.setPieceOptions(Object.fromEntries(PIECE_KEYS.m
           v-model="values.beatAccent"
           label="Temps"
           text="Accentuer les notes sur les temps"
-          :hint="values.beatAccent ? 'en gras sur un temps, en normal entre deux' : 'toutes les notes en gras'"
+          :hint="values.beatAccent ? 'en gras sur un temps, en normal entre deux, les tenues en trait fin' : 'toutes les notes en gras'"
           piece-key="beatAccent"
         />
         <OptionCheck

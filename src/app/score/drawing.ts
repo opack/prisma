@@ -3,7 +3,7 @@
  *
  * Trois sortes de chiffres, trois apparences :
  *  - notes : gras, noir, droit (la seule chose à jouer) ; avec les temps accentués (option), en
- *    normal hors des temps, pour lire les temps sans la règle ;
+ *    normal hors des temps, et les traits de tenue plus fins, pour lire les temps sans la règle ;
  *  - temps : plus petits, italiques, gris ;
  *  - octaves : onglet pâle couvrant le groupe, chiffre gris foncé.
  */
@@ -18,6 +18,9 @@ export const GRACE = "#5a5f64";
 /** La graisse des notes ; celle d'une note hors des temps quand les temps sont accentués (option). */
 export const NOTE_WEIGHT = 600;
 export const OFFBEAT_WEIGHT = 400;
+/** L'épaisseur du trait de tenue ; plus fin quand les temps sont accentués, pour que les notes grasses ressortent. */
+export const HOLD_WIDTH = 0.32;
+export const THIN_HOLD_WIDTH = 0.2;
 
 export const FONT = `"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif`;
 /** Nuances en gras italique à empattements, comme sur une partition. */
