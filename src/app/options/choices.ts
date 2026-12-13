@@ -153,7 +153,7 @@ export const BAR_LINES: Option<RenderOptions["barLines"]>[] = [
   {
     value: "ruler",
     label: "Dans la règle",
-    hint: "le trait seulement dans la règle de comptage : les mesures se comptent, les notes respirent",
+    hint: "le trait seulement dans la règle de comptage et entre deux portées : les mesures se comptent, les notes respirent",
   },
   { value: "none", label: "Aucune", hint: "les mesures ne se lisent qu'au 1 de la règle ; reprises et fins de section restent marquées" },
 ];

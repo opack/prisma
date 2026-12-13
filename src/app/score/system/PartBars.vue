@@ -2,7 +2,8 @@
 /**
  * Les séparations verticales d'une partie : le trait d'entrée, les temps (fins et clairs), les mesures
  * et les reprises. Une barre de mesure simple suit l'option : un trait fin sur toute la hauteur,
- * seulement dans la règle de comptage (au-dessus de la première portée), ou le trait clair d'un temps.
+ * seulement dans la règle de comptage et au travers du trait épais entre deux portées (les repères
+ * pour compter), ou le trait clair d'un temps.
  */
 import { computed } from "vue";
 import { METRICS } from "../engrave.ts";
@@ -24,6 +25,12 @@ const rulerBottom = computed(() => {
   const ruler = props.placed.rulerTop + METRICS.rulerH;
   return props.part.top <= ruler ? ruler : undefined;
 });
+/** Les traits épais entre deux portées de la partie : la barre les traverse, dans l'espace qui les entoure. */
+const separators = computed(() =>
+  props.placed.staves.flatMap((staffPlace, staff) =>
+    staffPlace.separator !== undefined && staff > props.part.first && staff <= props.part.last ? [staffPlace.separator] : [],
+  ),
+);
 /** Le haut et le bas des lignes de chaque portée de la partie. */
 const sections = computed(() => {
   const { placed, part } = props;
@@ -35,21 +42,28 @@ const sections = computed(() => {
 });
 
 /** Un trait vertical de la partie, au milieu de sa colonne. */
-type Stroke = { key: number; x: number; bottom: number; stroke: string; width: number };
+type Stroke = { key: string; x: number; top: number; bottom: number; stroke: string; width: number };
 
 /** Les temps, et les barres simples allégées par l'option ; les autres barres se dessinent entières (BarLine). */
 const strokes = computed(() => {
   const { placed, barLines } = props;
   return placed.sys.columns.flatMap((column, index): Stroke[] => {
     const x = placed.xs[index] + placed.ws[index] / 2;
-    const beat = { key: index, x, bottom: bottom.value, stroke: LIGHT, width: GRID_WIDTH };
+    const beat = { key: `${index}`, x, top: props.part.top, bottom: bottom.value, stroke: LIGHT, width: GRID_WIDTH };
+    const bar = { ...beat, stroke: INK, width: BAR_WIDTH };
     if (column.kind === "beatSep") return [beat];
     if (!isPlainBar(placed.sys, index)) return [];
-    if (barLines === "full") return [{ ...beat, stroke: INK, width: BAR_WIDTH }];
-    // dans la règle seulement : la barre pour compter les mesures, puis le trait clair d'un temps dessous
-    if (barLines === "ruler" && rulerBottom.value !== undefined)
-      return [beat, { key: -index - 1, x, bottom: rulerBottom.value, stroke: INK, width: BAR_WIDTH }];
-    return [beat];
+    if (barLines === "full") return [bar];
+    if (barLines === "none") return [beat];
+    // les repères seulement : le trait clair d'un temps, et par-dessus la barre dans la règle et entre deux portées
+    const ruler = rulerBottom.value === undefined ? [] : [{ ...bar, key: `${index}-r`, bottom: rulerBottom.value }];
+    const gaps = separators.value.map((separator, gap) => ({
+      ...bar,
+      key: `${index}-s${gap}`,
+      top: separator - METRICS.staffGap,
+      bottom: separator + METRICS.staffGap,
+    }));
+    return [beat, ...ruler, ...gaps];
   });
 });
 </script>
@@ -62,7 +76,7 @@ const strokes = computed(() => {
       :key="line.key"
       :x1="line.x"
       :x2="line.x"
-      :y1="part.top"
+      :y1="line.top"
       :y2="line.bottom"
       :stroke="line.stroke"
       :stroke-width="line.width"
