@@ -179,8 +179,15 @@ export async function fakePcloud(page: Page, files: Record<string, string>, { re
         metadata: [{ name, isfolder: false, fileid: 1000 + uploaded.length, modified: "Wed, 16 Dec 2026 15:00:00 +0000" }],
       });
     }
-    // ce que pCloud répond vraiment à stat pour un fichier absent
-    if (method === "stat") return json({ result: 2055, error: "File or folder not found." });
+    if (method === "stat") {
+      const index = entries.findIndex(([name]) => `/${name}` === url.searchParams.get("path"));
+      // ce que pCloud répond vraiment à stat pour un fichier absent
+      if (index < 0) return json({ result: 2055, error: "File or folder not found." });
+      return json({
+        result: 0,
+        metadata: { name: entries[index][0], isfolder: false, fileid: index + 1, modified: "Wed, 28 Oct 2026 10:00:00 +0000" },
+      });
+    }
     return json({ result: 2009, error: "File not found." });
   });
   // le relais du site, qui lit un fichier pour la page
