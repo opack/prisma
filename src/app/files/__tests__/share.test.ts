@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LONG_LINK, decodeShare, encodeShare, shareLink, shareName, sharedIn, sharedInLink } from "../share.ts";
+import { LONG_LINK, decodeShare, encodeShare, shareLink, sharedIn, sharedInLink } from "../share.ts";
 import { CLAIR_SECTIONS, GREENSLEEVES_CHORDS } from "../../../site/examples/pieces.ts";
 
 /** Un fragment écrit à la main, comme l'écrirait une autre version de l'application. */
@@ -90,12 +90,5 @@ describe("partage par un lien", () => {
     expect(await back("Nocturne.musicxml")).toBe("Nocturne.prisma");
     expect(await back("")).toBe("morceau.prisma");
     expect(await back('Air: "doux"?')).toBe("Air doux.prisma");
-  });
-
-  it("un morceau jamais enregistré se partage sous son titre", () => {
-    expect(shareName("morceau.prisma", "Au clair de la lune")).toBe("Au clair de la lune.prisma");
-    expect(shareName("morceau.prisma")).toBe("morceau.prisma");
-    expect(shareName("morceau.prisma", "Nocturne op. 9 n° 2")).toBe("Nocturne op. 9 n° 2.prisma");
-    expect(shareName("Nocturne.prisma", "Nocturne op. 9")).toBe("Nocturne.prisma");
   });
 });

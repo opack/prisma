@@ -63,8 +63,8 @@ export class PcloudAuthError extends Error {}
 
 // les codes de pCloud pour une connexion qui ne vaut plus
 const AUTH_ERRORS = new Set([1000, 2000, 2094, 2095]);
-/** Un fichier ou un dossier qui n'existe pas. */
-export const NOT_FOUND = new Set([2002, 2005, 2009]);
+/** Un fichier ou un dossier qui n'existe pas (2055 : la réponse de stat, pour une app limitée à son dossier). */
+export const NOT_FOUND = new Set([2002, 2005, 2009, 2055]);
 
 export class PcloudError extends Error {
   code: number;

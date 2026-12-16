@@ -15,7 +15,7 @@ import type { Template } from "../editor/templates.ts";
 import { OPENABLE, canWriteInPlace, download, pickExportTarget, pickFile, pickSaveTarget, targetIn } from "./files.ts";
 import { tryParse } from "./parse.ts";
 import { SAMPLE } from "./sample.ts";
-import { UNNAMED } from "./share.ts";
+import { nameFromTitle, prismaName } from "./naming.ts";
 import type { Shared } from "./share.ts";
 import { loadSource, saveSource } from "./storage.ts";
 import type { Readable, StoredFile, StoredFolder } from "./stored.ts";
@@ -48,7 +48,10 @@ export function useDocument({ autoEngrave, editor, notify, onLoaded, onSavedIn, 
   /** Dernier texte gravé : le bouton de mise en page n'est actif que si le texte actuel en diffère. */
   const engravedSource = ref(source.value);
   const dirty = computed(() => source.value !== engravedSource.value);
-  const fileName = ref(UNNAMED);
+  /** Le nom du fichier du morceau ; null : jamais enregistré. */
+  const fileName = ref<string | null>(null);
+  /** Le nom sous lequel l'enregistrer ou le partager : celui de son fichier, ou celui que donne son titre. */
+  const name = computed(() => fileName.value ?? nameFromTitle(source.value));
   /** Fichier .prisma ouvert ou enregistré, réécrit en place par « Enregistrer » (Chrome, Edge, un drive en ligne). */
   const handle = shallowRef<StoredFile | null>(null);
   /** Texte tel qu'il est sur le disque, pour savoir s'il reste des modifications à enregistrer. */
@@ -59,6 +62,8 @@ export function useDocument({ autoEngrave, editor, notify, onLoaded, onSavedIn, 
   /** Le choix des options de l'export, et du modèle d'un nouveau morceau, ouverts. */
   const exporting = ref(false);
   const choosingNew = ref(false);
+  /** La bibliothèque où enregistrer un morceau jamais enregistré, en attendant qu'on lui donne un nom. */
+  const naming = shallowRef<StoredFolder | null>(null);
   /** Le champ de fichier caché, pour ouvrir un fichier là où le navigateur n'a pas de sélecteur. */
   const fileInput = ref<HTMLInputElement>();
 
@@ -94,12 +99,12 @@ export function useDocument({ autoEngrave, editor, notify, onLoaded, onSavedIn, 
     try {
       let target = as ? null : handle.value;
       if (!target && !as && saveDir.value) {
-        target = await targetIn(saveDir.value, fileName.value);
+        target = await targetIn(saveDir.value, name.value);
         if (!target) return; // annulé
         handle.value = target;
       }
       if (!target && canWriteInPlace) {
-        target = await pickSaveTarget(fileName.value);
+        target = await pickSaveTarget(name.value);
         if (!target) return; // annulé
         handle.value = target;
         fileName.value = target.name;
@@ -109,6 +114,7 @@ export function useDocument({ autoEngrave, editor, notify, onLoaded, onSavedIn, 
         savedText.value = source.value;
         notify(`${target.name} enregistré ${target.where}`);
       } else {
+        fileName.value = name.value;
         download(fileName.value, source.value);
         savedText.value = source.value;
         notify(`${fileName.value} téléchargé (dans le dossier des téléchargements)`);
@@ -121,13 +127,20 @@ export function useDocument({ autoEngrave, editor, notify, onLoaded, onSavedIn, 
   /**
    * Fichier › Enregistrer dans la bibliothèque : le morceau écrit à la racine de la bibliothèque
    * (un dossier de l'ordinateur, pCloud), sous son nom ; il s'y réécrit ensuite, ses réglages à côté.
+   * Jamais enregistré, on lui demande d'abord un nom (naming), puis on revient ici avec (chosen).
    */
-  async function saveInto(dir: StoredFolder) {
+  async function saveInto(dir: StoredFolder, chosen?: string) {
+    if (fileName.value === null && chosen === undefined) {
+      naming.value = dir;
+      return;
+    }
+    naming.value = null;
     try {
-      const target = await targetIn(dir, fileName.value);
+      const target = await targetIn(dir, chosen === undefined ? name.value : prismaName(chosen));
       if (!target) return; // un fichier de ce nom, qu'on garde
       await target.write(source.value);
       handle.value = target;
+      fileName.value = target.name;
       saveDir.value = null;
       savedText.value = source.value;
       onSavedIn(dir);
@@ -147,16 +160,16 @@ export function useDocument({ autoEngrave, editor, notify, onLoaded, onSavedIn, 
       notify(`Export impossible : ${(error as Error).message}`);
       return;
     }
-    const name = fileName.value.replace(/\.(prisma|txt|musicxml|xml)$/i, "") + ".musicxml";
+    const xmlName = name.value.replace(/\.(prisma|txt|musicxml|xml)$/i, "") + ".musicxml";
     try {
       if (canWriteInPlace) {
-        const target = await pickExportTarget(name);
+        const target = await pickExportTarget(xmlName);
         if (!target) return; // annulé
         await target.write(xml);
         notify(`${target.name} exporté ${target.where}`);
       } else {
-        download(name, xml);
-        notify(`Exporté sous le nom ${name}`);
+        download(xmlName, xml);
+        notify(`Exporté sous le nom ${xmlName}`);
       }
     } catch (error) {
       notify(`Export impossible : ${(error as Error).message}`);
@@ -292,7 +305,7 @@ export function useDocument({ autoEngrave, editor, notify, onLoaded, onSavedIn, 
     savedText.value = null;
     saveDir.value = null;
     onLoaded({}, null);
-    fileName.value = UNNAMED;
+    fileName.value = null;
     saveSource(text);
     setEditing(true);
     // le curseur dans la première case du modèle
@@ -321,11 +334,13 @@ export function useDocument({ autoEngrave, editor, notify, onLoaded, onSavedIn, 
     engraveNow,
     rewrite,
     fileName,
+    name,
     handle,
     savedText,
     unsaved,
     saveFile,
     saveInto,
+    naming,
     exporting,
     exportFile,
     open,

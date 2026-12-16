@@ -2,6 +2,12 @@
 
 Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en haut.
 
+## 0.13.1 — 16 décembre 2026
+
+- Fichier › Enregistrer dans la bibliothèque fonctionne de nouveau avec pCloud pour un nouveau fichier.
+- Un morceau jamais enregistré s'appelle « Sans nom » dans la barre ; l'enregistrer dans la bibliothèque vous demande son nom, proposé d'après son titre.
+- Enregistrer et exporter un morceau sans nom proposent aussi un nom tiré de son titre, plutôt que « morceau ».
+
 ## 0.13.0 — 13 décembre 2026
 
 - Les barres de mesure s'affinent : la page est plus calme, les reprises et les fins de section restent épaisses.

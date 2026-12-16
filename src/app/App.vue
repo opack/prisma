@@ -39,6 +39,8 @@ import ImportLinkDialog from "./files/ImportLinkDialog.vue";
 import QrCodeDialog from "./files/QrCodeDialog.vue";
 import LibraryView from "./library/LibraryView.vue";
 import NewDialog from "./files/NewDialog.vue";
+import NameDialog from "./files/NameDialog.vue";
+import { UNNAMED } from "./files/naming.ts";
 import ReceivedDialog from "./files/ReceivedDialog.vue";
 import { useDocument } from "./files/useDocument.ts";
 import { useQrCode } from "./files/useQrCode.ts";
@@ -110,7 +112,7 @@ const appUpdate = useAppUpdate(notify);
 const about = useAbout();
 const sharing = useShare({
   source,
-  fileName: doc.fileName,
+  name: doc.name,
   options: computed(() => piece.value.options),
   notify,
   openShared: doc.openShared,
@@ -228,7 +230,7 @@ function onFileChosen(event: Event) {
   <DropZone class="relative flex flex-col h-full print:block print:h-auto" @file="doc.openDropped">
     <Toolbar
       :menus="menus"
-      :file-name="doc.fileName.value"
+      :file-name="doc.fileName.value ?? UNNAMED"
       :saved="!doc.unsaved.value && doc.savedText.value !== null"
       :rewritable="!!doc.handle.value"
       :notes="score?.meta.notes"
@@ -265,6 +267,13 @@ function onFileChosen(event: Event) {
         @close="qrSharing.showing.value = false"
       />
       <ImportLinkDialog v-if="sharing.importing.value" :import-link="sharing.importLink" @close="sharing.importing.value = false" />
+      <NameDialog
+        v-if="doc.naming.value"
+        :suggested="doc.name.value"
+        :library="doc.naming.value.name"
+        @save="(name) => doc.saveInto(doc.naming.value!, name)"
+        @close="doc.naming.value = null"
+      />
       <ReceivedDialog
         v-if="sharing.received.value"
         :shared="sharing.received.value"
@@ -399,7 +408,7 @@ function onFileChosen(event: Event) {
       </main>
       <OptionsDrawer
         v-if="showOptions"
-        :name="doc.fileName.value"
+        :name="doc.fileName.value ?? UNNAMED"
         :where="settings.pieceDir && doc.handle.value ? settingsName(doc.handle.value.name) : null"
         @close="showOptions = false"
       />
