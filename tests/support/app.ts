@@ -143,10 +143,12 @@ export async function readProvided(page: Page, folder: string, name: string) {
 
 /**
  * pCloud simulé (page.route) : l'API sert ces fichiers du dossier de l'app, comme la vraie (une
- * liste, des liens de téléchargement), ou refuse la connexion.
+ * liste, des liens de téléchargement, l'écriture d'un fichier), ou refuse la connexion.
  */
 export async function fakePcloud(page: Page, files: Record<string, string>, { refused = false } = {}) {
   const entries = Object.entries(files);
+  /** Les noms des fichiers écrits, dans l'ordre. */
+  const uploaded: string[] = [];
   await page.route("https://eapi.pcloud.com/**", async (route) => {
     const url = new URL(route.request().url());
     const method = url.pathname.slice(1);
@@ -169,6 +171,16 @@ export async function fakePcloud(page: Page, files: Record<string, string>, { re
     if (method === "getfilelink")
       return json({ result: 0, hosts: ["eapi.pcloud.com"], path: `/fichier/${url.searchParams.get("fileid")}` });
     if (method.startsWith("fichier/")) return route.fulfill({ body: entries[Number(method.split("/")[1]) - 1][1] });
+    if (method === "uploadfile") {
+      const name = url.searchParams.get("filename")!;
+      uploaded.push(name);
+      return json({
+        result: 0,
+        metadata: [{ name, isfolder: false, fileid: 1000 + uploaded.length, modified: "Wed, 16 Dec 2026 15:00:00 +0000" }],
+      });
+    }
+    // ce que pCloud répond vraiment à stat pour un fichier absent
+    if (method === "stat") return json({ result: 2055, error: "File or folder not found." });
     return json({ result: 2009, error: "File not found." });
   });
   // le relais du site, qui lit un fichier pour la page
@@ -178,6 +190,7 @@ export async function fakePcloud(page: Page, files: Record<string, string>, { re
       body: entries[Number(new URL(route.request().url()).searchParams.get("fileid")) - 1][1],
     }),
   );
+  return { uploaded };
 }
 
 /** Connecté à pCloud, qui est la bibliothèque choisie (après l'ouverture de l'application : elle vide le stockage). */

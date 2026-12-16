@@ -38,27 +38,28 @@ test.describe("le morceau", () => {
     await chooseMenu(page, "Fichier", "Exporter en MusicXML…");
     await page.getByRole("dialog", { name: "Exporter en MusicXML" }).getByRole("button", { name: "Exporter" }).click();
     await settle(page);
-    expect(await listProvided(page, "exports")).toEqual(["morceau.musicxml"]);
-    expect(await readProvided(page, "exports", "morceau.musicxml")).toContain("<work-title>Au clair de la lune</work-title>");
+    expect(await listProvided(page, "exports")).toEqual(["Au clair de la lune.musicxml"]);
+    expect(await readProvided(page, "exports", "Au clair de la lune.musicxml")).toContain("<work-title>Au clair de la lune</work-title>");
   });
 
-  test("Ctrl+S enregistre le morceau, puis le réécrit en place", async ({ page }) => {
+  test("Ctrl+S enregistre le morceau, sous son titre, puis le réécrit en place", async ({ page }) => {
     await provideSaveTarget(page, "enregistres");
     await openApp(page, { source: CLAIR_SECTIONS, options: { autoEngrave: true } });
     const banner = page.getByRole("banner");
+    await expect(banner).toContainText("Sans nom");
     await expect(banner).toContainText("non enregistré");
     await page.keyboard.press("Control+s");
     await settle(page);
     await expect(banner).not.toContainText("non enregistré");
-    expect(await listProvided(page, "enregistres")).toEqual(["morceau.prisma"]);
-    expect(await readProvided(page, "enregistres", "morceau.prisma")).toContain("title: Au clair de la lune");
+    expect(await listProvided(page, "enregistres")).toEqual(["Au clair de la lune.prisma"]);
+    expect(await readProvided(page, "enregistres", "Au clair de la lune.prisma")).toContain("title: Au clair de la lune");
     await page.locator(".cm-line", { hasText: "title:" }).click();
     await page.keyboard.press("End");
     await page.keyboard.type(" (bis)");
     await page.keyboard.press("Control+s");
     await settle(page);
-    expect(await readProvided(page, "enregistres", "morceau.prisma")).toContain("title: Au clair de la lune (bis)");
-    expect(await listProvided(page, "enregistres")).toEqual(["morceau.prisma"]);
+    expect(await readProvided(page, "enregistres", "Au clair de la lune.prisma")).toContain("title: Au clair de la lune (bis)");
+    expect(await listProvided(page, "enregistres")).toEqual(["Au clair de la lune.prisma"]);
   });
 
   test("Fichier › Partager par un QR code… montre le code du morceau, puis télécharge son image", async ({ page }) => {

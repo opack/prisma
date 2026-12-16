@@ -49,7 +49,8 @@ function fakePcloud(initial: Record<string, string>) {
         return answer({ result: 0, metadata: folderOf(path) });
       case "stat": {
         const file = files.get(path);
-        return file ? answer({ result: 0, metadata: meta(path, file) }) : answer({ result: 2009, error: "File not found." });
+        // ce que pCloud répond vraiment à stat pour un fichier absent (et non 2009, comme deletefile)
+        return file ? answer({ result: 0, metadata: meta(path, file) }) : answer({ result: 2055, error: "File or folder not found." });
       }
       case "getfilelink": {
         const id = Number(url.searchParams.get("fileid"));

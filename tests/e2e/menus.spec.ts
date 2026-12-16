@@ -126,6 +126,6 @@ test.describe("la barre des menus", () => {
   test("sur un téléphone, le menu porte le nom du morceau en tête", async ({ page }) => {
     await openApp(page, { source: CLAIR_SECTIONS, editing: false, size: PHONE });
     await page.getByRole("button", { name: "Menu", exact: true }).click();
-    await expect(page.locator("p", { hasText: "morceau.prisma" })).toBeVisible();
+    await expect(page.locator("p", { hasText: "Sans nom" })).toBeVisible();
   });
 });

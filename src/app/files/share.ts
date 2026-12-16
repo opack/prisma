@@ -11,6 +11,7 @@
  * `v` la version, `n` le nom, `t` le texte, `o` les options du rendu (absentes s'il n'y en a pas).
  */
 import { parseOptions, renamedOptions } from "../options/piece.ts";
+import { prismaName } from "./naming.ts";
 import type { PieceOptions } from "../options/piece.ts";
 
 /** Un morceau partagé. */
@@ -44,25 +45,6 @@ function fromBase64(text: string) {
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }
 
-/** Le nom d'un fichier reçu : sans dossier ni signe qu'un système refuse, en .prisma. */
-function safeName(name: unknown) {
-  const base = (typeof name === "string" ? name : "")
-    .split(/[\\/]/)
-    .pop()!
-    .replace(/[:*?"<>|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return /\.prisma$/i.test(base) ? base : `${base.replace(/\.(musicxml|xml|txt)$/i, "") || "morceau"}.prisma`;
-}
-
-/** Le nom d'un morceau jamais enregistré. */
-export const UNNAMED = "morceau.prisma";
-
-/** Le nom sous lequel partager un morceau : son fichier, ou, jamais enregistré, son titre. */
-export function shareName(fileName: string, title?: string) {
-  return fileName === UNNAMED && title ? safeName(title) : fileName;
-}
-
 /** Le morceau, écrit pour le fragment d'un lien. */
 export async function encodeShare(shared: Shared): Promise<string> {
   const data = {
@@ -79,9 +61,9 @@ export async function decodeShare(data: string): Promise<Shared | null> {
   try {
     const raw = JSON.parse(new TextDecoder().decode(await through(fromBase64(data), new DecompressionStream("deflate-raw"))));
     if (typeof raw?.t !== "string") return null;
-    if (raw.v === VERSION) return { name: safeName(raw.n), text: raw.t, options: parseOptions(raw.o) };
-    if (raw.v === SECOND_VERSION) return { name: safeName(raw.n), text: raw.t, options: parseOptions(renamedOptions(raw.o)) };
-    if (raw.v === FIRST_VERSION) return { name: safeName(raw.n), text: raw.t, options: parseOptions(renamedOptions(raw.s?.options)) };
+    if (raw.v === VERSION) return { name: prismaName(raw.n), text: raw.t, options: parseOptions(raw.o) };
+    if (raw.v === SECOND_VERSION) return { name: prismaName(raw.n), text: raw.t, options: parseOptions(renamedOptions(raw.o)) };
+    if (raw.v === FIRST_VERSION) return { name: prismaName(raw.n), text: raw.t, options: parseOptions(renamedOptions(raw.s?.options)) };
     return null;
   } catch {
     return null;

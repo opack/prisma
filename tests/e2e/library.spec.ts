@@ -11,6 +11,7 @@ import {
   fakePcloud,
   openApp,
   provideFolder,
+  readProvided,
   settle,
 } from "../support/app.ts";
 
@@ -64,7 +65,26 @@ test.describe("la bibliothèque d'un dossier", () => {
     await openFolderLibrary(page);
     await page.getByRole("button", { name: "Retour à la partition" }).click();
     await expect(library(page)).toHaveCount(0);
-    await expect(page.getByRole("banner")).toContainText("morceau.prisma");
+    await expect(page.getByRole("banner")).toContainText("Sans nom");
+  });
+
+  test("un morceau sans nom s'y enregistre sous le nom choisi, proposé d'après son titre", async ({ page }) => {
+    await provideFolder(page, "bibliotheque");
+    await openApp(page, { source: CLAIR_SECTIONS });
+    await chooseMenu(page, "Fichier", "Bibliothèque");
+    await page.getByRole("button", { name: "Choisir un dossier" }).click();
+    await settle(page);
+    await page.getByRole("button", { name: "Retour à la partition" }).click();
+    await chooseMenu(page, "Fichier", "Enregistrer dans la bibliothèque");
+    const dialog = page.getByRole("dialog", { name: "Nommer le morceau" });
+    const field = dialog.getByRole("textbox", { name: "Nom du fichier" });
+    await expect(field).toHaveValue("Au clair de la lune");
+    await field.fill("Clair de lune");
+    await dialog.getByRole("button", { name: "Enregistrer" }).click();
+    await settle(page);
+    await expect(dialog).toHaveCount(0);
+    expect(await readProvided(page, "bibliotheque", "Clair de lune.prisma")).toContain("title: Au clair de la lune");
+    await expect(page.getByRole("banner")).toContainText("Clair de lune.prisma");
   });
 });
 
@@ -96,5 +116,17 @@ test.describe("la bibliothèque sur pCloud", () => {
       .click();
     await settle(page);
     await expect(page.locator(".page").first()).toContainText("Guitare");
+  });
+
+  test("un morceau sans nom s'y enregistre, une fois nommé", async ({ page }) => {
+    const cloud = await fakePcloud(page, {});
+    await openApp(page, { source: CLAIR_SECTIONS });
+    await connectPcloud(page);
+    await chooseMenu(page, "Fichier", "Enregistrer dans la bibliothèque");
+    const dialog = page.getByRole("dialog", { name: "Nommer le morceau" });
+    await dialog.getByRole("button", { name: "Enregistrer" }).click();
+    await settle(page);
+    expect(cloud.uploaded).toEqual(["Au clair de la lune.prisma"]);
+    await expect(page.getByRole("banner")).toContainText("Au clair de la lune.prisma");
   });
 });

@@ -320,6 +320,17 @@ test("app partition reçue, avec une bibliothèque", async ({ page }) => {
   await expect(page.locator("[data-library]")).toHaveCount(0);
 });
 
+// un morceau jamais enregistré : « Sans nom » dans la barre, et son nom demandé, d'après son titre
+test("app nommer le morceau", async ({ page }) => {
+  await fakePcloud(page, {});
+  await openApp(page, { source: CLAIR_SECTIONS, editing: false });
+  await connectPcloud(page);
+  await chooseMenu(page, "Fichier", "Enregistrer dans la bibliothèque");
+  await expect(page.getByRole("dialog", { name: "Nommer le morceau" })).toBeVisible();
+  await settle(page);
+  await expect(page).toHaveScreenshot("app-nommer-le-morceau.png");
+});
+
 // suivre la lecture : la partition défile jusqu'au curseur, placé à la fin du morceau puis au début
 // les notes du morceau (notes:), jamais imprimées : sous un bouton, à côté de son nom
 test("app notes du morceau", async ({ page }) => {
