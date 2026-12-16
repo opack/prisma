@@ -76,8 +76,9 @@ class Beater {
     const run = ++this.run;
     this.set({ running: true, beat: null, lit: false, error: undefined });
     let buffer: AudioBuffer;
-    const context = player.audio();
+    let context: AudioContext;
     try {
+      context = player.audio();
       await context.resume();
       buffer = await loadClick(context);
     } catch (error) {
