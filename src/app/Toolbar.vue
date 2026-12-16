@@ -2,9 +2,9 @@
 /**
  * La barre du haut : le logo et le nom, les menus, le fichier ouvert (un point à la couleur de l'accent tant
  * qu'il y a des modifications non enregistrées) et ses notes (`notes:`, sous un bouton), l'avis du
- * moment, une nouvelle version à prendre, l'écoute (slot listen) et le bouton des options. Toujours sur une
+ * moment, une nouvelle version à prendre, l'écoute (slot listen), le bouton des outils et celui des options. Toujours sur une
  * ligne : quand la place manque, le logo seul, puis un seul menu (trois traits), puis les réglages de
- * l'écoute sous un bouton ⋯, et sur un téléphone les options et les notes avec eux, le nom du
+ * l'écoute sous un bouton ⋯, et sur un téléphone les outils, les options et les notes avec eux, le nom du
  * morceau en tête du menu. Les boutons de lecture restent toujours dans la barre.
  */
 import { computed } from "vue";
@@ -12,6 +12,7 @@ import type { MenuDef } from "./ui/menu/menu.ts";
 import FileName from "./FileName.ts";
 import NotesButton from "./NotesButton.vue";
 import OptionsButton from "./OptionsButton.vue";
+import ToolsButton from "./tools/ToolsButton.vue";
 import { Button } from "./ui/button";
 import Logo from "./ui/Logo.vue";
 import MenuBar from "./ui/menu/MenuBar.vue";
@@ -27,8 +28,12 @@ const { saved, rewritable } = defineProps<{
   /** Une nouvelle version à prendre. */
   update: boolean;
   optionsOpen: boolean;
+  /** Le tiroir des outils, et le métronome seul qui bat (le bouton le montre, tiroir fermé). */
+  toolsOpen: boolean;
+  toolsRunning: boolean;
+  toolsLit: boolean;
 }>();
-const emit = defineEmits<{ update: []; options: [] }>();
+const emit = defineEmits<{ update: []; options: []; tools: [] }>();
 /** L'écoute, dans la barre (bar) ou sous le bouton ⋯ (more), où elle ne montre que ses réglages. */
 defineSlots<{ listen?(props: { place: "bar" | "more" }): unknown }>();
 
@@ -82,11 +87,15 @@ const tip = computed(
           <slot name="listen" place="more" />
           <span class="hidden phone:contents">
             <NotesButton v-if="notes" :notes="notes" />
+            <ToolsButton :open="toolsOpen" :running="toolsRunning" :lit="toolsLit" @click="emit('tools')" />
             <OptionsButton :open="optionsOpen" @click="emit('options')" />
           </span>
         </div>
       </PopoverPanel>
     </span>
-    <span class="contents phone:hidden"><OptionsButton :open="optionsOpen" @click="emit('options')" /></span>
+    <span class="contents phone:hidden">
+      <ToolsButton :open="toolsOpen" :running="toolsRunning" :lit="toolsLit" @click="emit('tools')" />
+      <OptionsButton :open="optionsOpen" @click="emit('options')" />
+    </span>
   </header>
 </template>

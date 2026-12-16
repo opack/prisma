@@ -64,6 +64,8 @@ import { usePreviewScroll } from "./score/usePreviewScroll.ts";
 import { useTextMark } from "./score/useTextMark.ts";
 import { useView } from "./score/useView.ts";
 import Toolbar from "./Toolbar.vue";
+import ToolsDrawer from "./tools/ToolsDrawer.vue";
+import { useMetronomeTool } from "./tools/useMetronomeTool.ts";
 import BackButton from "./ui/button/BackButton.vue";
 import ScrollBackButton from "./ui/ScrollBackButton.vue";
 import { useAppUpdate } from "./ui/useAppUpdate.ts";
@@ -80,12 +82,13 @@ const { view, setView, zoomBy } = useView();
 const editor = useTemplateRef<EditorHandle>("editor");
 
 // les panneaux à la place de l'éditeur et de la partition (la référence, la bibliothèque : l'une
-// chasse l'autre), et celui des options, par-dessus, qu'Échap ferme
+// chasse l'autre), et le tiroir des options ou celui des outils, par-dessus (l'un chasse l'autre), qu'Échap ferme
 // de retour de la connexion à pCloud : la bibliothèque, qu'on était allé ouvrir
 const panel = ref<"guide" | "library" | null>(pcloudReturned() ? "library" : null);
 const togglePanel = (shown: "guide" | "library") => (panel.value = panel.value === shown ? null : shown);
-const showOptions = ref(false);
-onKeyStroke("Escape", () => (showOptions.value = false));
+const drawer = ref<"options" | "tools" | null>(null);
+const toggleDrawer = (shown: "options" | "tools") => (drawer.value = drawer.value === shown ? null : shown);
+onKeyStroke("Escape", () => (drawer.value = null));
 
 const initialSource = loadSource();
 const editing = ref(loadEditing(initialSource) || !!tryParse(initialSource).problem);
@@ -132,6 +135,7 @@ const errors = useErrors(
 );
 
 const sound = usePieceSound(score);
+const metronome = useMetronomeTool(score);
 const linked = computed(() => !reading.value && options.value.scoreToText);
 const retouch = useRetouch({ source, rewrite: doc.rewrite, editor, linked, score });
 const beatRetouch = useBeatRetouch({ source, rewrite: doc.rewrite, score });
@@ -176,7 +180,8 @@ const menus = computed(() =>
     reload: doc.handle.value ? doc.reloadFile : undefined,
     engrave: doc.engraveNow,
     autoEngrave: { on: options.value.autoEngrave, toggle: () => setOptions({ autoEngrave: !options.value.autoEngrave }) },
-    options: { shown: showOptions.value, toggle: () => (showOptions.value = !showOptions.value) },
+    options: { shown: drawer.value === "options", toggle: () => toggleDrawer("options") },
+    tools: { shown: drawer.value === "tools", toggle: () => toggleDrawer("tools") },
     convert: conversion.start,
     about: about.open,
     canPrint: pages.value.length > 0 && !panel.value,
@@ -236,9 +241,13 @@ function onFileChosen(event: Event) {
       :notes="score?.meta.notes"
       :notice="notice"
       :update="appUpdate.waiting.value"
-      :options-open="showOptions"
+      :options-open="drawer === 'options'"
+      :tools-open="drawer === 'tools'"
+      :tools-running="metronome.state.value.running"
+      :tools-lit="metronome.state.value.lit"
       @update="appUpdate.apply"
-      @options="showOptions = !showOptions"
+      @options="toggleDrawer('options')"
+      @tools="toggleDrawer('tools')"
     >
       <template #listen="{ place }">
         <ListenControls :place="place" :score="score" :disabled="!score || !pages.length" :sound="sound" />
@@ -407,11 +416,12 @@ function onFileChosen(event: Event) {
         />
       </main>
       <OptionsDrawer
-        v-if="showOptions"
+        v-if="drawer === 'options'"
         :name="doc.fileName.value ?? UNNAMED"
         :where="settings.pieceDir && doc.handle.value ? settingsName(doc.handle.value.name) : null"
-        @close="showOptions = false"
+        @close="drawer = null"
       />
+      <ToolsDrawer v-if="drawer === 'tools'" :metronome="metronome" @close="drawer = null" />
     </div>
   </DropZone>
 </template>
