@@ -2,6 +2,12 @@
 
 Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en haut.
 
+## 0.14.0 — 16 décembre 2026
+
+- Un métronome seul, sans lancer l'écoute : menu Outils › Métronome, ou le bouton clé à molette à côté de l'engrenage. Il bat en boucle jusqu'à ce que vous l'arrêtiez, même tiroir fermé : le bouton des outils reste enfoncé et clignote à chaque temps.
+- Son tempo suit celui de l'écoute (changez l'un, l'autre suit) ; déliez-les pour lui donner le sien.
+- Réglez sa mesure (nombre de temps, binaire ou ternaire) et ce qu'il bat (temps, divisions, subdivisions). « Prendre la partition » reprend la mesure où se trouve le curseur, et le panneau vous signale quand votre réglage en diffère.
+
 ## 0.13.1 — 16 décembre 2026
 
 - Fichier › Enregistrer dans la bibliothèque fonctionne de nouveau avec pCloud pour un nouveau fichier.

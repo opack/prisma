@@ -12,7 +12,7 @@ import { ButtonGroup } from "../ui/button-group";
 import PlayIcon from "./PlayIcon.vue";
 import { useStep } from "./useStep.ts";
 
-const { bpm, written } = defineProps<{ bpm: number; written: number; chosen: boolean }>();
+const { bpm, written, label = "Tempo de l'écoute" } = defineProps<{ bpm: number; written: number; chosen: boolean; label?: string }>();
 const emit = defineEmits<{ tempo: [bpm: number] }>();
 
 /** La saisie en cours, pas encore un tempo valable. */
@@ -47,7 +47,7 @@ function restore() {
     </Button>
     <span
       class="flex items-center h-9 touch:h-11 pr-1.5 bg-white border border-line focus-within:relative focus-within:z-1 focus-within:border-dim"
-      :title="`Tempo de l'écoute, en temps par minute (${MIN_TEMPO} à ${MAX_TEMPO})`"
+      :title="`${label}, en temps par minute (${MIN_TEMPO} à ${MAX_TEMPO})`"
     >
       <input
         type="number"
@@ -55,7 +55,7 @@ function restore() {
         :max="MAX_TEMPO"
         :value="draft ?? bpm"
         class="w-[2.6em] px-1 py-0 leading-none text-center text-[1.2em] font-semibold tabular-nums bg-transparent border-0 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-        aria-label="Tempo de l'écoute"
+        :aria-label="label"
         @input="edit(($event.target as HTMLInputElement).value)"
         @blur="draft = null"
       />

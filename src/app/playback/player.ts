@@ -245,19 +245,24 @@ class Player {
     this.bpm = bpm;
     const run = this.run;
     try {
-      this.context ??= new AudioContext();
-      await this.context.resume();
+      const context = this.audio();
+      await context.resume();
       const missing = this.missing();
       if (missing.length) this.set({ state: "loading", tick: null, entry: null, played: null, error: undefined });
       await this.loadInstruments(missing);
-      this.tick = await loadClick(this.context);
-      clickVolume(this.context, this.sound.clickVolume);
+      this.tick = await loadClick(context);
+      clickVolume(context, this.sound.clickVolume);
     } catch (error) {
       if (run === this.run) this.set({ state: "idle", tick: null, entry: null, played: null, error: (error as Error).message });
       return;
     }
     if (run !== this.run) return; // arrêté pendant le chargement
     this.start(from, this.sound.countIn);
+  }
+
+  /** Le contexte audio de l'application, que le métronome seul partage : un seul par page. */
+  audio(): AudioContext {
+    return (this.context ??= new AudioContext());
   }
 
   /** Les instruments dont le morceau a besoin et qui ne sont pas encore chargés. */

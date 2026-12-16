@@ -1,4 +1,4 @@
-/** Les menus de la barre : Fichier, Partition, Affichage, Aide ; ce que fait chaque action, et quand elle est cochée ou inactive. */
+/** Les menus de la barre : Fichier, Partition, Affichage, Outils, Aide ; ce que fait chaque action, et quand elle est cochée ou inactive. */
 import type { MenuDef } from "./ui/menu/menu.ts";
 import { ZOOMS } from "./score/view.ts";
 import type { View } from "./score/view.ts";
@@ -17,6 +17,8 @@ type Ctx = {
   engrave: () => void;
   autoEngrave: { on: boolean; toggle: () => void };
   options: { shown: boolean; toggle: () => void };
+  /** Le tiroir des outils (le métronome seul). */
+  tools: { shown: boolean; toggle: () => void };
   convert: () => void;
   /** La fenêtre À propos : la version, les nouveautés. */
   about: () => void;
@@ -109,6 +111,10 @@ export function appMenus(ctx: Ctx): MenuDef[] {
           checked: view.fit === "focus",
         },
       ],
+    },
+    {
+      label: "Outils",
+      items: [{ label: "Métronome", onSelect: ctx.tools.toggle, checked: ctx.tools.shown }],
     },
     {
       label: "Aide",

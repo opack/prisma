@@ -13,7 +13,7 @@ test.describe("la barre des menus", () => {
     await page.getByRole("button", { name: "Affichage", exact: true }).hover();
     await expect(opened).toHaveAttribute("aria-label", "Affichage");
     await page.keyboard.press("ArrowRight");
-    await expect(opened).toHaveAttribute("aria-label", "Aide");
+    await expect(opened).toHaveAttribute("aria-label", "Outils");
     await page.keyboard.press("Tab");
     await expect(opened).toHaveCount(0);
     await page.getByRole("button", { name: "Partition", exact: true }).click();
@@ -43,7 +43,7 @@ test.describe("la barre des menus", () => {
   test("Tab passe des menus aux boutons de l'écoute", async ({ page }) => {
     await openApp(page, { source: CLAIR_SECTIONS });
     await page.getByRole("button", { name: "Fichier", exact: true }).focus();
-    for (let step = 0; step < 9; step++) await page.keyboard.press("Tab");
+    for (let step = 0; step < 10; step++) await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Écouter" })).toBeFocused();
   });
 

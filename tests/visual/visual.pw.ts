@@ -168,6 +168,14 @@ test("app options métronome", async ({ page }) => {
   await expect(page).toHaveScreenshot("app-options-metronome.png");
 });
 
+// le métronome seul, dans le panneau des outils : sa mesure diffère de la partition (une valse)
+test("app outils métronome", async ({ page }) => {
+  await openApp(page, { source: CLAIR_SECTIONS.replace("bpm: 100", "bpm: 100\ndivision: 3") });
+  await chooseMenu(page, "Outils", "Métronome");
+  await settle(page);
+  await expect(page).toHaveScreenshot("app-outils-metronome.png");
+});
+
 test("app options couloirs", async ({ page }) => {
   await openApp(page, { source: CLAIR_SECTIONS });
   await chooseMenu(page, "Partition", "Options");
@@ -464,7 +472,7 @@ test("app menu au clavier", async ({ page }) => {
 test("app tab jusqu'à l'écoute", async ({ page }) => {
   await openApp(page, { source: CLAIR_SECTIONS });
   await page.getByRole("button", { name: "Fichier", exact: true }).focus();
-  for (let step = 0; step < 9; step++) await page.keyboard.press("Tab");
+  for (let step = 0; step < 10; step++) await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Écouter" })).toBeFocused();
   await expect(page.locator("header")).toHaveScreenshot("app-tab-ecoute.png");
 });
