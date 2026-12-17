@@ -25,9 +25,8 @@ const VEIL = 0.65;
 /** La largeur des becs d'un crochet, et l'épaisseur de son trait. */
 const BRACKET = 1.2;
 const BRACKET_WIDTH = 0.6;
-/** La languette d'un crochet : sa pastille, en haut, et la largeur où on le saisit, sur toute sa hauteur. */
+/** La pastille d'un crochet, en haut. On le saisit sur toute sa hauteur, sur une largeur en pixels (quel que soit le zoom). */
 const KNOB = 1.3;
-const GRIP = 6;
 
 const playerState = usePlayer();
 
@@ -122,13 +121,15 @@ const bracketPath = (x: number, opening: boolean, top: number, bottom: number) =
       <!-- la languette : une pastille en haut du crochet, et la bande où on le saisit -->
       <g v-for="(bracket, bracketIndex) in shape.brackets" :key="'g' + bracketIndex">
         <circle :cx="bracket.x" :cy="shape.top" :r="KNOB" class="fill-brand" />
-        <rect
-          :x="bracket.x - GRIP / 2"
-          :y="shape.top - KNOB"
-          :width="GRIP"
-          :height="shape.bottom - shape.top + KNOB"
-          fill="transparent"
-          class="pointer-events-auto touch-none cursor-ew-resize"
+        <!-- un trait invisible, large de 16 px (44 px au doigt) à toute échelle, qu'on attrape -->
+        <line
+          :x1="bracket.x"
+          :x2="bracket.x"
+          :y1="shape.top - KNOB"
+          :y2="shape.bottom"
+          stroke="transparent"
+          vector-effect="non-scaling-stroke"
+          class="[stroke-width:16px] touch:[stroke-width:44px] pointer-events-auto touch-none cursor-ew-resize"
           :aria-label="bracket.opening ? 'Crochet du début du passage' : 'Crochet de la fin du passage'"
           @pointerdown="grab(bracket.opening, $event)"
           @click.stop
