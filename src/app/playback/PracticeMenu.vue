@@ -9,7 +9,6 @@ import { computed } from "vue";
 import { Button } from "../ui/button";
 import { ButtonGroup } from "../ui/button-group";
 import PopoverCheck from "../ui/popover/PopoverCheck.vue";
-import PopoverHint from "../ui/popover/PopoverHint.vue";
 import PopoverPanel from "../ui/popover/PopoverPanel.vue";
 import { ChevronDown } from "@lucide/vue";
 import PlayIcon from "./PlayIcon.vue";
@@ -112,10 +111,6 @@ function setBound(edge: "first" | "last", event: Event) {
       <Button variant="outline" size="sm" class="justify-self-start" :disabled="!practice" @click="clearPractice">
         Retirer le passage
       </Button>
-      <PopoverHint>
-        Les mesures se comptent dans l'ordre où elles se jouent, reprises comprises, comme sur la piste de lecture. Les touches [ et ]
-        posent le début et la fin à la mesure jouée.
-      </PopoverHint>
     </PopoverPanel>
   </ButtonGroup>
 </template>

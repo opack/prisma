@@ -12,9 +12,8 @@ import { INSTRUMENTS, PIANO, instrumentLabel, scoreInstrument } from "./instrume
 import { staffNames } from "./staves.ts";
 import { Button } from "../ui/button";
 import { ButtonGroup } from "../ui/button-group";
-import PopoverHint from "../ui/popover/PopoverHint.vue";
 import PopoverPanel from "../ui/popover/PopoverPanel.vue";
-import { ChevronDown, Volume2, VolumeX } from "@lucide/vue";
+import { ChevronDown, Volume1, Volume2, VolumeX } from "@lucide/vue";
 import PlayIcon from "./PlayIcon.vue";
 import StaffToggles from "./StaffToggles.vue";
 
@@ -35,9 +34,6 @@ const emit = defineEmits<{
   instrument: [part: number, instrument: string];
   volume: [part: number, decibels: number];
 }>();
-
-/** Une ligne de la liste des parties : la partie (ou sa portée), son instrument, son volume. */
-const ROW = "flex items-center justify-between gap-2.5";
 
 const names = computed(() => (score ? staffNames(score.parts) : []));
 // les portées de chaque partie, nommées sans le nom de la partie quand il les précède
@@ -111,16 +107,35 @@ const suffix = (name?: string) => (name ? ` : ${name}` : "");
           <ChevronDown />
         </Button>
       </template>
-      <div v-for="(group, index) in groups" :key="index" :class="group.staves.length === 1 ? ROW : 'grid gap-1'">
-        <div :class="group.staves.length === 1 ? 'contents' : ROW">
-          <!-- une partie d'une portée : une seule ligne ; sinon son nom et son instrument, puis ses portées -->
+      <!-- une grille : l'œil, le haut-parleur, le nom, l'instrument, le volume, alignés d'une ligne à l'autre -->
+      <div class="grid grid-cols-[repeat(5,auto)] items-center gap-x-1.5 gap-y-0.5">
+        <!-- l'ensemble : son haut-parleur est le bouton de la musique -->
+        <span />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          :title="title"
+          :aria-label="silent ? 'Rendre la musique' : 'Couper toute la musique'"
+          @click="music"
+        >
+          <VolumeX v-if="silent" />
+          <Volume1 v-else-if="muted.length" />
+          <Volume2 v-else />
+        </Button>
+        <span class="ml-1 font-semibold">Ensemble</span>
+        <span class="col-span-2" />
+        <template v-for="(group, index) in groups" :key="index">
+          <!-- une partie d'une portée : une seule ligne ; sinon son nom, son instrument et son volume, puis ses portées -->
           <StaffToggles
             v-if="group.staves.length === 1"
             v-bind="toggles(group.staves[0])"
             @shown="toggleShown(group.staves[0].staff)"
             @heard="toggle(group.staves[0].staff)"
           />
-          <span v-else class="font-semibold">{{ group.name || "Partie" }}</span>
+          <template v-else>
+            <span class="col-span-2" />
+            <span class="ml-1 font-semibold">{{ group.name || "Partie" }}</span>
+          </template>
           <span class="inline-flex items-center gap-1">
             <select
               class="max-w-[11em] px-1 py-0.5 bg-white border border-line rounded"
@@ -164,31 +179,14 @@ const suffix = (name?: string) => (name ? ` : ${name}` : "");
             />
             <output class="min-w-[3.6em] text-right tabular-nums">{{ decibelsText(group.decibels) }}</output>
           </label>
-        </div>
-        <template v-if="group.staves.length > 1">
-          <StaffToggles
-            v-for="staff in group.staves"
-            :key="staff.staff"
-            class="pl-3.5"
-            v-bind="toggles(staff)"
-            @shown="toggleShown(staff.staff)"
-            @heard="toggle(staff.staff)"
-          />
+          <template v-if="group.staves.length > 1">
+            <template v-for="staff in group.staves" :key="staff.staff">
+              <StaffToggles v-bind="toggles(staff)" @shown="toggleShown(staff.staff)" @heard="toggle(staff.staff)" />
+              <span class="col-span-2" />
+            </template>
+          </template>
         </template>
       </div>
-      <ButtonGroup class="mt-1 justify-self-start">
-        <Button variant="outline" size="sm" :disabled="!muted.length" title="Entendre toutes les portées" @click="emit('muted', [])">
-          <Volume2 data-icon="inline-start" />Tout entendre
-        </Button>
-        <Button variant="outline" size="sm" :disabled="silent" title="Rendre toutes les portées muettes" @click="emit('muted', all)">
-          <VolumeX data-icon="inline-start" />Tout couper
-        </Button>
-      </ButtonGroup>
-      <PopoverHint>
-        Le haut-parleur d'une portée la rend muette : à vous de la jouer, avec le métronome au besoin. L'œil la masque sur la partition,
-        pour ne lire que les autres, sans toucher au son. L'instrument d'une partie est celui que la partition écrit après son nom, ou que
-        son nom fait deviner ; un autre choix, comme le volume, vaut pour ce morceau.
-      </PopoverHint>
     </PopoverPanel>
   </ButtonGroup>
 </template>
