@@ -4,7 +4,7 @@
  * à l'autre, pour la seule partition ouverte, et nulle part ailleurs (ni dans le fichier, ni dans
  * le lien de partage) ; ouvrir un autre morceau l'oublie.
  */
-import { watch } from "vue";
+import { shallowRef, watch } from "vue";
 import { barAt } from "./performance.ts";
 import { player } from "./player.ts";
 import { markPractice, sectionPractice } from "./practice.ts";
@@ -13,6 +13,9 @@ import { usePlayer } from "./state.ts";
 import { useSettings } from "../options/settings.ts";
 
 const PRACTICE_KEY = "prisma:practice";
+
+/** Le passage tel qu'il serait au lâcher, pendant qu'on en glisse un crochet sur la partition (sinon null). */
+export const practiceDraft = shallowRef<Practice | null>(null);
 
 function load(): Practice | null {
   try {

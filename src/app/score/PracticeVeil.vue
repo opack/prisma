@@ -3,12 +3,20 @@
  * Le passage de travail sur la partition : un voile blanc sur les mesures qui n'en sont pas, qui
  * pâlit leur encre et laisse ressortir le passage, et un crochet à chacun de ses bouts. Une mesure
  * reprise dont un seul tour est dans le passage reste claire. Seulement à l'écran, quand le passage sert.
+ *
+ * Chaque crochet se glisse, à la souris ou au doigt, par sa languette : d'une mesure à l'autre,
+ * d'un système ou d'une page à l'autre, le début calé sur un début de mesure, la fin sur une fin.
+ * Le voile suit pendant le glissé ; le passage change au lâcher.
  */
-import { computed } from "vue";
+import { computed, onScopeDispose } from "vue";
+import { tickAt } from "./areas.ts";
 import type { PlacedSystem } from "./engrave.ts";
 import { barsIn, systemBand } from "./geometry.ts";
 import { edges } from "./system/system.ts";
+import { player } from "../playback/player.ts";
+import { dragPractice } from "../playback/practice.ts";
 import { usePlayer } from "../playback/state.ts";
+import { practiceDraft, setPracticeBars } from "../playback/usePractice.ts";
 
 const { systems } = defineProps<{ systems: PlacedSystem[] }>();
 
@@ -17,11 +25,17 @@ const VEIL = 0.65;
 /** La largeur des becs d'un crochet, et l'épaisseur de son trait. */
 const BRACKET = 1.2;
 const BRACKET_WIDTH = 0.6;
+/** La languette d'un crochet : sa pastille, en haut, et la largeur où on le saisit, sur toute sa hauteur. */
+const KNOB = 1.3;
+const GRIP = 6;
 
 const playerState = usePlayer();
 
+// pendant un glissé, le passage tel qu'il serait au lâcher
+const shown = computed(() => (practiceDraft.value ? player.practiceBeatsOf(practiceDraft.value) : playerState.value.practiceBeats));
+
 const shapes = computed(() => {
-  const lit = playerState.value.practiceBeats;
+  const lit = shown.value;
   if (!lit) return [];
   return systems.map((placed) => {
     const { xs, ws, sys } = placed;
@@ -43,6 +57,39 @@ const shapes = computed(() => {
     return { top: top - 1, bottom: bottom + 1, veils, brackets };
   });
 });
+
+// le crochet saisi : le début (opening) ou la fin du passage. Le glissé se suit sur la fenêtre :
+// le crochet saisi disparaît de son système dès qu'il passe sur un autre
+let grabbed: "start" | "end" | null = null;
+
+function grab(opening: boolean, event: PointerEvent) {
+  const practice = playerState.value.practice;
+  if (!practice) return;
+  event.stopPropagation();
+  event.preventDefault();
+  grabbed = opening ? "start" : "end";
+  practiceDraft.value = practice;
+  window.addEventListener("pointermove", drag);
+  window.addEventListener("pointerup", drop);
+  window.addEventListener("pointercancel", drop);
+}
+function drag(event: PointerEvent) {
+  if (!grabbed || !practiceDraft.value) return;
+  const tick = tickAt(event.clientX, event.clientY);
+  if (tick !== null) practiceDraft.value = dragPractice(practiceDraft.value, grabbed, player.playedBarsOf(tick));
+}
+function drop() {
+  window.removeEventListener("pointermove", drag);
+  window.removeEventListener("pointerup", drop);
+  window.removeEventListener("pointercancel", drop);
+  const draft = practiceDraft.value;
+  grabbed = null;
+  practiceDraft.value = null;
+  const practice = playerState.value.practice;
+  if (draft && (draft.first !== practice?.first || draft.last !== practice?.last)) setPracticeBars(draft.first, draft.last);
+}
+
+onScopeDispose(() => grabbed && drop());
 
 /** Un crochet, ouvert vers le passage : « [ » à son début, « ] » à sa fin. */
 const bracketPath = (x: number, opening: boolean, top: number, bottom: number) => {
@@ -72,6 +119,21 @@ const bracketPath = (x: number, opening: boolean, top: number, bottom: number) =
         class="stroke-brand"
         :stroke-width="BRACKET_WIDTH"
       />
+      <!-- la languette : une pastille en haut du crochet, et la bande où on le saisit -->
+      <g v-for="(bracket, bracketIndex) in shape.brackets" :key="'g' + bracketIndex">
+        <circle :cx="bracket.x" :cy="shape.top" :r="KNOB" class="fill-brand" />
+        <rect
+          :x="bracket.x - GRIP / 2"
+          :y="shape.top - KNOB"
+          :width="GRIP"
+          :height="shape.bottom - shape.top + KNOB"
+          fill="transparent"
+          class="pointer-events-auto touch-none cursor-ew-resize"
+          :aria-label="bracket.opening ? 'Crochet du début du passage' : 'Crochet de la fin du passage'"
+          @pointerdown="grab(bracket.opening, $event)"
+          @click.stop
+        />
+      </g>
     </g>
   </g>
 </template>

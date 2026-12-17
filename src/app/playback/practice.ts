@@ -5,7 +5,7 @@
  * sections, et une mesure jouée deux fois n'y est prise que pour le tour choisi.
  */
 import { TICKS_PER_BEAT } from "../../core/index.ts";
-import { scoreTick } from "./performance.ts";
+import { barAt, scoreTick } from "./performance.ts";
 import type { Passage, PlayedBar, PlayedSection } from "./performance.ts";
 
 /**
@@ -51,6 +51,29 @@ export function practiceBeats(route: Passage[], bars: PlayedBar[], practice: Pra
     for (let played = bars[bar].at; played < bars[bar].end; played += TICKS_PER_BEAT) beats.add(beatOf(played));
   const lastBar = bars[practice.last];
   return { beats, first: beatOf(bars[practice.first].at), last: beatOf(lastBar.end - TICKS_PER_BEAT) };
+}
+
+/** Les mesures jouées (leurs rangs) où se joue l'instant du morceau `tick` : une par tour, dans l'ordre. */
+export function playedBarsAt(route: Passage[], bars: PlayedBar[], tick: number): number[] {
+  const played = route.filter((passage) => tick >= passage.from && tick < passage.to).map((passage) => passage.at + tick - passage.from);
+  return played.map((moment) => barAt(bars, moment));
+}
+
+/**
+ * Une borne du passage glissée sur une mesure de la partition, jouée aux mesures `candidates` (une
+ * par tour) : le tour le plus proche de l'autre borne, sans la passer ; sinon le plus proche, et
+ * le passage se réduit à cette mesure.
+ */
+export function dragPractice(practice: Practice, edge: "start" | "end", candidates: number[]): Practice {
+  if (!candidates.length) return practice;
+  if (edge === "start") {
+    const before = candidates.filter((bar) => bar <= practice.last);
+    const first = before.length ? Math.max(...before) : Math.min(...candidates);
+    return { ...practice, first, last: Math.max(first, practice.last) };
+  }
+  const after = candidates.filter((bar) => bar >= practice.first);
+  const last = after.length ? Math.min(...after) : Math.max(...candidates);
+  return { ...practice, first: Math.min(practice.first, last), last };
 }
 
 /** Les mesures jouées du passage, en clair : « mesures 3 à 8 », « mesure 3 ». */

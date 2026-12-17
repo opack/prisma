@@ -8,6 +8,7 @@
 import { rowLane } from "../../core/locate.ts";
 import { METRICS } from "./engrave.ts";
 import type { PlacedSystem } from "./engrave.ts";
+import { systemAreas } from "./areas.ts";
 import { follow } from "./follow.ts";
 import { nearestColumn, systemBand } from "./geometry.ts";
 import { pick } from "./pick.ts";
@@ -140,6 +141,7 @@ function edit(placed: PlacedSystem, event: MouseEvent) {
       v-for="(placed, index) in systems"
       :key="index"
       v-bind="area(placed)"
+      :ref="(element) => element && systemAreas.set(element as Element, placed)"
       class="system-area cursor-pointer select-none [-webkit-touch-callout:none]"
       fill="transparent"
       :data-start="placed.sys.start"
