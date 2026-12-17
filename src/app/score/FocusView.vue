@@ -16,6 +16,7 @@ import CursorRect from "./CursorRect.vue";
 import { FONT } from "./drawing.ts";
 import OrderLine from "./OrderLine.vue";
 import SeekAreas from "./SeekAreas.vue";
+import PracticeVeil from "./PracticeVeil.vue";
 import SystemView from "./system/SystemView.vue";
 import TextMarks from "./TextMarks.vue";
 
@@ -110,6 +111,7 @@ const role = (index: number) =>
         <rect :x="frame.x0" :y="top(systems[index])" :width="frame.width" :height="frame.height" fill="#fff" />
         <SystemView :system="systems[index]" :options="options" :names="index === 0 || options.namesEverySystem" />
         <TextMarks :systems="[systems[index]]" />
+        <PracticeVeil :systems="[systems[index]]" />
         <SeekAreas :systems="[systems[index]]" />
         <CursorRect v-if="index === playing" :system="systems[index]" :column="column" />
       </svg>

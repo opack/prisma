@@ -6,14 +6,17 @@
  * sur la durée de l'écoute, au tempo choisi, points d'orgue compris (sans le décompte). Au survol,
  * une bulle dit où l'on tombera, et à quel temps ; près d'un début de section, le pointeur s'y
  * colle. Un clic ou un glissé y place la lecture (au clavier : les flèches, une mesure ; Page
- * précédente et suivante, une section ; Début et Fin).
+ * précédente et suivante, une section ; Début et Fin). Le passage de travail y est surligné, entre
+ * deux poignées qui se glissent (ou se poussent aux flèches) d'une mesure à l'autre.
  */
 import { computed, ref, useTemplateRef } from "vue";
 import { follow } from "../score/follow.ts";
 import { barAt, stretched } from "./performance.ts";
 import { player, secondsPerTick } from "./player.ts";
+import { practiceLabel } from "./practice.ts";
 import SectionMark from "./SectionMark.vue";
 import { usePlayer } from "./state.ts";
+import { setPracticeBars } from "./usePractice.ts";
 
 const { bpm } = defineProps<{ bpm: number }>();
 
@@ -54,6 +57,11 @@ const total = computed(() => time(bars.value[barCount.value - 1].end));
 const elapsed = computed(() =>
   dragged.value !== null ? time(bars.value[dragged.value].at) : played.value === null ? null : time(played.value),
 );
+// le passage de travail, et pendant qu'on en glisse une poignée, ses mesures au lâcher
+const grabbed = ref<"first" | "last" | null>(null);
+const draft = ref<{ first: number; last: number } | null>(null);
+const practice = computed(() => playerState.value.practice);
+const range = computed(() => draft.value ?? practice.value);
 const shownSection = computed(() => (shown.value === null ? undefined : sectionOf(shown.value)));
 
 function seek(bar: number) {
@@ -66,6 +74,41 @@ function barFromX(x: number) {
   const bounds = track.value!.getBoundingClientRect();
   const near = sections.value.find((section) => Math.abs(bounds.left + (section.first / barCount.value) * bounds.width - x) <= MAGNET);
   return near ? near.first : Math.max(0, Math.min(barCount.value - 1, Math.floor(((x - bounds.left) / bounds.width) * barCount.value)));
+}
+
+/** La séparation de mesures sous le pointeur (0 : avant la première, barCount : après la dernière) ; près d'un début de section, ce début. */
+function boundaryFromX(x: number) {
+  const bounds = track.value!.getBoundingClientRect();
+  const near = sections.value.find((section) => Math.abs(bounds.left + (section.first / barCount.value) * bounds.width - x) <= MAGNET);
+  return near ? near.first : Math.max(0, Math.min(barCount.value, Math.round(((x - bounds.left) / bounds.width) * barCount.value)));
+}
+
+/** Une poignée du passage placée à la séparation `boundary` : sa première mesure, ou la dernière, l'autre bout gardé. */
+function placeHandle(edge: "first" | "last", boundary: number) {
+  const { first, last } = range.value!;
+  return edge === "first" ? { first: Math.min(boundary, last), last } : { first, last: Math.max(boundary - 1, first) };
+}
+
+function grab(edge: "first" | "last", event: PointerEvent) {
+  (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  grabbed.value = edge;
+  draft.value = { first: range.value!.first, last: range.value!.last };
+}
+function slide(event: PointerEvent) {
+  if (grabbed.value) draft.value = placeHandle(grabbed.value, boundaryFromX(event.clientX));
+}
+function drop() {
+  if (draft.value) setPracticeBars(draft.value.first, draft.value.last);
+  grabbed.value = null;
+  draft.value = null;
+}
+function nudge(edge: "first" | "last", event: KeyboardEvent) {
+  const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  const { first, last } = range.value!;
+  const next = placeHandle(edge, (edge === "first" ? first : last + 1) + step);
+  setPracticeBars(Math.max(0, next.first), Math.min(barCount.value - 1, next.last));
 }
 
 function onKey(event: KeyboardEvent) {
@@ -129,6 +172,15 @@ function release() {
       @pointercancel="dragged = null"
       @pointerleave="hovered = null"
     >
+      <!-- le passage de travail : un fond autour de la barre, pâle quand il est en veille -->
+      <span
+        v-if="range"
+        :class="[
+          'absolute top-1/2 h-3.5 -translate-y-1/2 rounded-sm pointer-events-none',
+          practice?.active || draft ? 'bg-brand/25' : 'bg-dim/15',
+        ]"
+        :style="{ left: percent(range.first), width: percent(range.last + 1 - range.first) }"
+      />
       <!-- la barre, et la partie jouée, à la couleur de l'accent -->
       <span class="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-line">
         <span class="absolute inset-y-0 left-0 rounded-full bg-brand" :style="{ width: percent(position) }" />
@@ -145,6 +197,29 @@ function release() {
         class="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand bg-white pointer-events-none"
         :style="{ left: percent(position) }"
       />
+      <!-- les deux poignées du passage : sa première mesure, et la fin de sa dernière -->
+      <template v-if="range">
+        <span
+          v-for="edge in ['first', 'last'] as const"
+          :key="edge"
+          class="absolute top-0 z-20 flex justify-center w-3 touch:w-11 h-5 -translate-x-1/2 cursor-ew-resize rounded focus-visible:outline-2 focus-visible:outline-brand"
+          :style="{ left: percent(edge === 'first' ? range.first : range.last + 1) }"
+          role="slider"
+          tabindex="0"
+          :aria-label="edge === 'first' ? 'Début du passage' : 'Fin du passage'"
+          aria-valuemin="1"
+          :aria-valuemax="barCount"
+          :aria-valuenow="(edge === 'first' ? range.first : range.last) + 1"
+          :aria-valuetext="practiceLabel({ ...range, loop: true, active: true })"
+          @pointerdown.stop="grab(edge, $event)"
+          @pointermove="slide"
+          @pointerup.stop="drop"
+          @pointercancel="drop"
+          @keydown.stop="nudge(edge, $event)"
+        >
+          <span :class="['w-1 h-full rounded-full', practice?.active || draft ? 'bg-brand' : 'bg-dim']" />
+        </span>
+      </template>
       <!-- sous le pointeur : la mesure où l'on tombera, à quel temps, et sa section -->
       <span
         v-if="hovered !== null"

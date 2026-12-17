@@ -420,6 +420,25 @@ test("app parties jouées", async ({ page }) => {
   await expect(page).toHaveScreenshot("app-parties.png");
 });
 
+// le passage de travail, sur deux systèmes : la partition voilée autour, la piste et ses poignées ; ses réglages
+test("app passage", async ({ page }) => {
+  await openApp(page, { source: GYMNOPEDIE, editing: false, view: { progress: true } });
+  await page.getByRole("button", { name: "Réglages du passage" }).click();
+  const panel = page.getByRole("dialog", { name: "Passage" });
+  for (const [name, bar] of [
+    ["Première mesure du passage", "9"],
+    ["Dernière mesure du passage", "17"],
+  ]) {
+    await panel.getByRole("spinbutton", { name }).fill(bar);
+    await panel.getByRole("spinbutton", { name }).press("Enter");
+  }
+  await settle(page);
+  await expect(page).toHaveScreenshot("app-passage-reglages.png");
+  await page.keyboard.press("Escape");
+  await settle(page);
+  await expect(page).toHaveScreenshot("app-passage.png");
+});
+
 test("app métronome", async ({ page }) => {
   await openApp(page, { source: CLAIR_SECTIONS });
   await page.getByRole("button", { name: "Battre" }).click();
@@ -488,7 +507,7 @@ test("app menus au survol", async ({ page }) => {
   await settle(page);
   await expect(page).toHaveScreenshot("app-menus-survol.png");
   await page.keyboard.press("ArrowRight");
-  await expect(opened).toHaveAttribute("aria-label", "Aide");
+  await expect(opened).toHaveAttribute("aria-label", "Outils");
   await page.keyboard.press("Tab");
   await expect(opened).toHaveCount(0);
   await page.getByRole("button", { name: "Partition", exact: true }).click();
