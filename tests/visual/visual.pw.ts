@@ -442,7 +442,10 @@ test("app passage", async ({ page }) => {
 // le passage depuis la partition : un clic droit (au doigt, un appui long) sur une mesure
 test("app passage sur la partition", async ({ page }) => {
   await openApp(page, { source: CLAIR_SECTIONS, editing: false });
-  await page.locator(".page .system-area").nth(1).click({ button: "right", position: { x: 40, y: 30 } });
+  await page
+    .locator(".page .system-area")
+    .nth(1)
+    .click({ button: "right", position: { x: 40, y: 30 } });
   await settle(page);
   await expect(page).toHaveScreenshot("app-passage-partition.png");
 });
