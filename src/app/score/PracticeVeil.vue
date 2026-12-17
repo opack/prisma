@@ -58,7 +58,9 @@ const shapes = computed(() => {
 });
 
 // le crochet saisi : le début (opening) ou la fin du passage. Le glissé se suit sur la fenêtre :
-// le crochet saisi disparaît de son système dès qu'il passe sur un autre
+// le crochet saisi disparaît de son système dès qu'il passe sur un autre. Un bouton relâché hors
+// de la fenêtre n'y envoie pas de pointerup : on lâche au premier mouvement sans bouton, ou quand
+// la fenêtre perd le focus
 let grabbed: "start" | "end" | null = null;
 
 function grab(opening: boolean, event: PointerEvent) {
@@ -71,9 +73,11 @@ function grab(opening: boolean, event: PointerEvent) {
   window.addEventListener("pointermove", drag);
   window.addEventListener("pointerup", drop);
   window.addEventListener("pointercancel", drop);
+  window.addEventListener("blur", drop);
 }
 function drag(event: PointerEvent) {
   if (!grabbed || !practiceDraft.value) return;
+  if (event.buttons === 0) return drop();
   const tick = tickAt(event.clientX, event.clientY);
   if (tick !== null) practiceDraft.value = dragPractice(practiceDraft.value, grabbed, player.playedBarsOf(tick));
 }
@@ -81,6 +85,7 @@ function drop() {
   window.removeEventListener("pointermove", drag);
   window.removeEventListener("pointerup", drop);
   window.removeEventListener("pointercancel", drop);
+  window.removeEventListener("blur", drop);
   const draft = practiceDraft.value;
   grabbed = null;
   practiceDraft.value = null;

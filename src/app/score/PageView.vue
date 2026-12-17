@@ -69,9 +69,9 @@ const { still = false } = defineProps<{
     <text :x="PAGE.w / 2" :y="PAGE.h - 8" font-size="2.6" text-anchor="middle" :fill="GREY">{{ page.index + 1 }} / {{ total }}</text>
     <!-- ce qui ne sert qu'à l'écran, jamais imprimé -->
     <g v-if="!still" class="print:hidden">
-      <TextMarks :systems="page.systems" />
       <SeekAreas :systems="page.systems" />
       <PracticeVeil :systems="page.systems" />
+      <TextMarks :systems="page.systems" />
       <PlayCursor :page="page" :look-ahead="options.lookAhead" />
     </g>
   </svg>
