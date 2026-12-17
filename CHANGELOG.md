@@ -2,6 +2,12 @@
 
 Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en haut.
 
+## 0.18.0 — 17 décembre 2026
+
+- Dans le menu Parties et instruments, chaque portée a maintenant son propre instrument et son propre volume : la main gauche du piano peut jouer au violoncelle, ou plus doucement que la main droite. Une partie de plusieurs portées n'est plus qu'un titre, et toutes les lignes sont alignées.
+- La ligne « Ensemble » a son volume, qui règle toute la musique d'un coup, par exemple pour l'équilibrer avec le métronome. Il est retenu pour le morceau.
+- Les instruments et les volumes déjà choisis pour vos morceaux sont gardés : chaque portée reprend ceux de sa partie.
+
 ## 0.17.0 — 17 décembre 2026
 
 - Vous pouvez masquer une portée sur la partition, la main gauche par exemple, pour ne lire que la main droite : un œil à côté de chaque portée, dans le menu Parties et instruments. Les systèmes se resserrent en hauteur mais gardent leurs mesures, la pédale reste affichée, et un œil barré dans la marge remontre la portée d'un clic. Masquer ne coupe pas le son.

@@ -420,6 +420,18 @@ test("app parties jouées", async ({ page }) => {
   await expect(page).toHaveScreenshot("app-parties.png");
 });
 
+// un instrument et un volume par portée : la main gauche au violoncelle, plus bas, et l'ensemble baissé
+test("app parties, instrument par portée", async ({ page }) => {
+  await openApp(page, { source: GYMNOPEDIE, editing: false });
+  await page.getByRole("button", { name: "Parties et instruments" }).click();
+  const panel = page.getByRole("dialog", { name: "Parties et instruments" });
+  await panel.getByRole("combobox", { name: /main gauche$/i }).selectOption("cello");
+  await panel.getByRole("slider", { name: /main gauche$/i }).fill("-3");
+  await panel.getByRole("slider", { name: "Volume : Ensemble" }).fill("-4");
+  await settle(page);
+  await expect(page).toHaveScreenshot("app-parties-instrument-par-portee.png");
+});
+
 // la main gauche masquée : les systèmes repliés, la pédale gardée, un œil barré dans la marge
 test("app portée masquée", async ({ page }) => {
   await openApp(page, { source: GYMNOPEDIE, editing: false });
