@@ -80,7 +80,9 @@ const toggled = (staves: number[], staff: number) =>
 const toggle = (staff: number) => emit("muted", toggled(muted, staff));
 const toggleShown = (staff: number) => emit("hidden", toggled(hidden, staff));
 /** La dernière portée montrée ne se masque pas : il reste toujours quelque chose à lire. */
-const lastShown = (staff: number) => !hidden.includes(staff) && hidden.length >= names.value.length - 1;
+// (une portée masquée que la partition n'a plus, dans des réglages anciens, ne compte pas)
+const lastShown = (staff: number) =>
+  !hidden.includes(staff) && hidden.filter((other) => other < names.value.length).length >= names.value.length - 1;
 /** Ce que les bascules d'une portée montrent. */
 const toggles = ({ staff, label }: { staff: number; label: string }) => ({
   label,

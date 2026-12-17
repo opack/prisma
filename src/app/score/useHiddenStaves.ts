@@ -10,6 +10,7 @@ export function useHiddenStaves() {
   const settings = useSettings();
   const hidden = computed(() => settings.piece.hidden ?? []);
   const setHidden = (staves: number[]) => settings.updatePiece({ hidden: staves.length ? staves : undefined });
-  const show = (staff: number) => setHidden(hidden.value.filter((other) => other !== staff));
+  /** Remontrer des portées masquées. */
+  const show = (staves: number[]) => setHidden(hidden.value.filter((staff) => !staves.includes(staff)));
   return { hidden, setHidden, show };
 }

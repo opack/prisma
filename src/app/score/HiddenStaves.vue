@@ -29,10 +29,6 @@ const marks = computed(() =>
   }),
 );
 const x = PAGE.marginX - HIDDEN_MARK.margin;
-
-function show(staves: number[]) {
-  hiddenStaves.setHidden(hiddenStaves.hidden.value.filter((staff) => !staves.includes(staff)));
-}
 </script>
 
 <template>
@@ -43,8 +39,8 @@ function show(staves: number[]) {
     tabindex="0"
     class="cursor-pointer"
     :aria-label="mark.label"
-    @click="show(mark.staves)"
-    @keydown.enter.space.prevent="show(mark.staves)"
+    @click="hiddenStaves.show(mark.staves)"
+    @keydown.enter.space.prevent="hiddenStaves.show(mark.staves)"
   >
     <title>{{ mark.label }}</title>
     <!-- une cible plus grande que l'œil, pour le doigt -->
