@@ -9,7 +9,6 @@
  * paraissent les options du rendu (mise en page, octaves, notes) ; chacune y est définie pour la
  * partition ou suit l'option générale.
  */
-import { useStorage } from "@vueuse/core";
 import { computed, provide } from "vue";
 import {
   BAR_LINES,
@@ -31,10 +30,10 @@ import {
   SOURCE_COLORS,
   TABS,
 } from "./choices.ts";
-import type { Tab } from "./choices.ts";
 import { CLICK_GRIDS } from "./options.ts";
 import type { RenderOptions } from "./options.ts";
 import { PIECE_KEYS } from "./piece.ts";
+import { useOptionsPortee, useOptionsTab } from "./place.ts";
 import { CLICK_SOUNDS } from "../playback/metronome.ts";
 import type { ClickLevel } from "../playback/performance.ts";
 import { Button } from "../ui/button";
@@ -43,12 +42,11 @@ import OptionCheck from "./OptionCheck.vue";
 import OptionChoice from "./OptionChoice.vue";
 import OptionRow from "./OptionRow.vue";
 import { PORTEE } from "./scope.ts";
-import type { Portee } from "./scope.ts";
 import { useSettings } from "./settings.ts";
 
 /** name : le nom de la partition ; where : le fichier où ses options s'enregistrent, à côté d'elle (null : gardées le temps qu'elle est ouverte). */
 defineProps<{ name: string; where: string | null }>();
-const emit = defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: []; tools: [] }>();
 
 const LINK = "p-0 text-brand underline bg-transparent border-0 cursor-pointer";
 const SLIDER = "flex-1 min-w-0 accent-brand";
@@ -59,8 +57,8 @@ const porteeButton = (on: boolean) => [
 ];
 
 const settings = useSettings();
-const portee = useStorage<Portee>("prisma:options-scope", "general");
-const tabChoice = useStorage<Tab>("prisma:options-tab", "score");
+const portee = useOptionsPortee();
+const tabChoice = useOptionsTab();
 provide(PORTEE, portee);
 
 const onPiece = computed(() => portee.value === "piece");
@@ -358,6 +356,10 @@ const defineAll = () => settings.setPieceOptions(Object.fromEntries(PIECE_KEYS.m
           />
           <span class="min-w-[4.5em] text-ink">{{ CLICK_SOUNDS[soundIndex(level.value)]?.label }}</span>
         </OptionRow>
+        <p class="mt-3 mb-0 text-dim text-[0.9em] leading-[1.4]">
+          Pour battre sans écouter le morceau, le métronome seul :
+          <button :class="LINK" @click="emit('tools')">Outils › Métronome</button>.
+        </p>
       </template>
     </div>
   </aside>

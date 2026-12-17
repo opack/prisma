@@ -15,6 +15,8 @@ import type { BeatGrid } from "./meter.ts";
 import type { MetronomeTool } from "./useMetronomeTool.ts";
 
 const { metronome } = defineProps<{ metronome: MetronomeTool }>();
+/** Le lien vers les options du métronome, où se règlent ses sons et son volume. */
+const emit = defineEmits<{ sounds: [] }>();
 
 const GRIDS: Option<BeatGrid>[] = [
   { value: "beats", label: "Temps", hint: "les temps seuls, le premier de la mesure marqué" },
@@ -22,6 +24,7 @@ const GRIDS: Option<BeatGrid>[] = [
   { value: "subdivisions", label: "Temps et subdivisions", hint: "en plus, chaque division coupée en deux" },
 ];
 const BEAT_COUNTS = Array.from({ length: MAX_BEATS - MIN_BEATS + 1 }, (_, index) => MIN_BEATS + index);
+const LINK = "p-0 text-brand underline bg-transparent border-0 cursor-pointer";
 const SELECT = "flex-1 min-w-0 px-1.5 py-1 bg-white border border-line rounded";
 </script>
 
@@ -125,6 +128,7 @@ const SELECT = "flex-1 min-w-0 px-1.5 py-1 bg-white border border-line rounded";
     @update:model-value="metronome.setGrid"
   />
   <p class="mt-3 mb-0 text-dim text-[0.9em] leading-[1.4]">
-    Les sons et le volume sont ceux des options du métronome (Partition › Options › Métronome).
+    Les sons et le volume sont ceux des options du métronome :
+    <button :class="LINK" @click="emit('sounds')">Partition › Options › Métronome</button>.
   </p>
 </template>

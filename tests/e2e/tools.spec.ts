@@ -61,4 +61,21 @@ test.describe("les outils", () => {
     await expect(tools(page).getByLabel("Temps", { exact: true })).toHaveValue("3");
     await expect(tools(page).getByLabel("Division")).toHaveValue("3");
   });
+
+  test("un lien mène des outils aux sons du métronome dans les options, même laissées côté partition, et un autre en revient", async ({
+    page,
+  }) => {
+    await openApp(page, { source: CLAIR_SECTIONS });
+    const options = page.getByRole("complementary", { name: "Options" });
+    await page.getByRole("button", { name: "Options", exact: true }).click();
+    await options.getByRole("radio", { name: /^Partition/ }).click();
+    await toolsButton(page).click();
+    await tools(page).getByRole("button", { name: "Partition › Options › Métronome" }).click();
+    await expect(tools(page)).toHaveCount(0);
+    await expect(options.getByRole("radio", { name: "Générales" })).toHaveAttribute("aria-checked", "true");
+    await expect(options.getByRole("tab", { name: "Métronome" })).toHaveAttribute("aria-selected", "true");
+    await options.getByRole("button", { name: "Outils › Métronome" }).click();
+    await expect(options).toHaveCount(0);
+    await expect(tools(page).getByRole("tab", { name: "Métronome" })).toBeVisible();
+  });
 });

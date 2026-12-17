@@ -45,7 +45,9 @@ import ReceivedDialog from "./files/ReceivedDialog.vue";
 import { useDocument } from "./files/useDocument.ts";
 import { useQrCode } from "./files/useQrCode.ts";
 import { useShare } from "./files/useShare.ts";
+import type { Tab } from "./options/choices.ts";
 import OptionsDrawer from "./options/OptionsDrawer.vue";
+import { placeOptions } from "./options/place.ts";
 import { useSettings } from "./options/settings.ts";
 import { useSettingsAutosave } from "./options/useSettingsAutosave.ts";
 import ListenControls from "./playback/ListenControls.vue";
@@ -89,6 +91,11 @@ const togglePanel = (shown: "guide" | "library") => (panel.value = panel.value =
 const drawer = ref<"options" | "tools" | null>(null);
 const toggleDrawer = (shown: "options" | "tools") => (drawer.value = drawer.value === shown ? null : shown);
 onKeyStroke("Escape", () => (drawer.value = null));
+/** Les options, ouvertes droit sur un onglet (le lien du métronome seul vers ses sons). */
+function openOptions(tab: Tab) {
+  placeOptions(tab);
+  drawer.value = "options";
+}
 
 const initialSource = loadSource();
 const editing = ref(loadEditing(initialSource) || !!tryParse(initialSource).problem);
@@ -420,8 +427,9 @@ function onFileChosen(event: Event) {
         :name="doc.fileName.value ?? UNNAMED"
         :where="settings.pieceDir && doc.handle.value ? settingsName(doc.handle.value.name) : null"
         @close="drawer = null"
+        @tools="drawer = 'tools'"
       />
-      <ToolsDrawer v-if="drawer === 'tools'" :metronome="metronome" @close="drawer = null" />
+      <ToolsDrawer v-if="drawer === 'tools'" :metronome="metronome" @close="drawer = null" @sounds="openOptions('metronome')" />
     </div>
   </DropZone>
 </template>
