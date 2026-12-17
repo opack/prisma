@@ -87,7 +87,8 @@ export function useRetouch({ source, rewrite, editor, linked, score }: Deps) {
   const mark = computed<RetouchMark>(() => open.value && { at: open.value.at, clicked: open.value.clicked, lane: lane.value });
 
   const stopPick = pick.subscribe((at, where, kind) => {
-    if (playing()) return;
+    // un appui long : le passage de travail (playback/usePracticeMenu), pas la retouche
+    if (kind === "practice" || playing()) return;
     // sur la règle : la retouche du temps (useBeatRetouch)
     if (kind === "edit" && at.staff < 0) return void (open.value = null);
     if (kind === "edit") {

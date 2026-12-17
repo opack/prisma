@@ -1,4 +1,4 @@
-/** L'écoute : le tempo, le métronome, les parties jouées, la piste de lecture et la partition qui la suit. */
+/** L'écoute : le tempo, le métronome, les parties jouées, la piste de lecture et la partition qui la suit, le passage de travail. */
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { CLAIR_SECTIONS, openApp } from "../support/app.ts";
@@ -117,4 +117,92 @@ test.describe("l'écoute", () => {
         await expect.poll(shown).toEqual(start);
       }
     });
+
+  test.describe("le passage de travail", () => {
+    const passage = (page: Page) => page.getByRole("button", { name: "Passage", exact: true });
+    const handle = (page: Page, name: "Début du passage" | "Fin du passage") => page.getByRole("slider", { name });
+    const veils = (page: Page) => page.locator('.page rect[fill-opacity="0.65"]');
+
+    test("le bouton prend la section jouée, la partition voile le reste, et la lecture en boucle se règle", async ({ page }) => {
+      await openApp(page, { source: CLAIR_SECTIONS, editing: false, view: { progress: true } });
+      await expect(veils(page)).toHaveCount(0);
+      await passage(page).click();
+      await expect(passage(page)).toHaveAttribute("aria-pressed", "true");
+      await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 1 à 4, en boucle");
+      await expect(handle(page, "Début du passage")).toHaveAttribute("aria-valuenow", "1");
+      await expect(handle(page, "Fin du passage")).toHaveAttribute("aria-valuenow", "4");
+      // A A B A : la section B, hors du passage, est voilée, et sa lettre dans l'ordre de jeu
+      await expect(veils(page)).not.toHaveCount(0);
+      // les mesures choisies, et une seule lecture
+      await page.getByRole("button", { name: "Réglages du passage" }).click();
+      const panel = page.getByRole("dialog", { name: "Passage" });
+      await panel.getByRole("spinbutton", { name: "Dernière mesure du passage" }).fill("10");
+      await panel.getByRole("spinbutton", { name: "Dernière mesure du passage" }).press("Enter");
+      await panel.getByRole("checkbox", { name: "En boucle" }).uncheck();
+      await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 1 à 10, une fois");
+      await panel.getByRole("button", { name: "Retirer le passage" }).click();
+      await expect(handle(page, "Début du passage")).toHaveCount(0);
+      await expect(veils(page)).toHaveCount(0);
+    });
+
+    test("[ et ] posent ses bornes à la mesure jouée ; un saut hors du passage le met en veille, et il se retrouve au retour", async ({
+      page,
+    }) => {
+      await openApp(page, { source: CLAIR_SECTIONS, editing: false, view: { progress: true } });
+      const box = (await track(page).boundingBox())!;
+      await page.mouse.click(box.x + box.width * 0.6, box.y + box.height / 2);
+      await expect(track(page)).toHaveAttribute("aria-valuetext", "mesure 10 sur 16, section B");
+      await page.keyboard.press("[");
+      await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 10 à 16, en boucle");
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("]");
+      await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 10 à 12, en boucle");
+      // la poignée de fin se pousse aux flèches
+      await handle(page, "Fin du passage").press("ArrowRight");
+      await expect(handle(page, "Fin du passage")).toHaveAttribute("aria-valuenow", "13");
+      // un clic avant le passage : il reste, en veille
+      await page.mouse.click(box.x + box.width * 0.1, box.y + box.height / 2);
+      await expect(passage(page)).toHaveAttribute("aria-pressed", "false");
+      await expect(passage(page)).toHaveAttribute("title", /^Passage en veille \(mesures 10 à 13\)/);
+      await expect(veils(page)).toHaveCount(0);
+      // gardé d'une visite à l'autre
+      await passage(page).click();
+      await page.reload();
+      await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 10 à 13, en boucle");
+    });
+
+    test("sur la partition, un clic droit sur une mesure ouvre le passage à cette mesure", async ({ page }) => {
+      await openApp(page, { source: CLAIR_SECTIONS, editing: false, view: { progress: true } });
+      const systems = page.locator(".page .system-area");
+      // le second système, la section B, jouée en troisième (A A B A) : la 9e mesure jouée
+      await systems.nth(1).click({ button: "right", position: { x: 40, y: 30 } });
+      const menu = page.getByRole("menu", { name: "Passage" });
+      await expect(menu.getByText("Mesure 9, section B")).toBeVisible();
+      await menu.getByRole("menuitem", { name: "Toute la section B" }).click();
+      await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 9 à 12, en boucle");
+      // une mesure de A, jouée trois fois : son premier tour, l'écoute étant au début
+      await systems.nth(0).click({ button: "right", position: { x: 40, y: 30 } });
+      await menu.getByRole("menuitem", { name: "Début du passage ici" }).click();
+      await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 1 à 12, en boucle");
+      await systems.nth(0).click({ button: "right", position: { x: 40, y: 30 } });
+      await menu.getByRole("menuitem", { name: "Retirer le passage" }).click();
+      await expect(passage(page)).toHaveAttribute("title", "Passage : lire seulement la section jouée");
+    });
+
+    test("au doigt, un appui long ouvre le même menu, sans placer la lecture au lever du doigt", async ({ page }) => {
+      await openApp(page, { source: CLAIR_SECTIONS, editing: false, view: { progress: true } });
+      const area = page.locator(".page .system-area").nth(1);
+      const box = (await area.boundingBox())!;
+      const at = { clientX: box.x + 40, clientY: box.y + 30, pointerType: "touch", isPrimary: true, bubbles: true };
+      await area.dispatchEvent("pointerdown", at);
+      await page.waitForTimeout(700);
+      await expect(page.getByRole("menu", { name: "Passage" })).toBeVisible();
+      await area.dispatchEvent("pointerup", at);
+      await area.dispatchEvent("click", at);
+      await expect(track(page)).toHaveAttribute("aria-valuetext", "mesure 1 sur 16, section A");
+      await page.getByRole("menuitem", { name: "Fin du passage ici" }).click();
+      await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 1 à 9, en boucle");
+    });
+  });
 });

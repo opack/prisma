@@ -32,7 +32,9 @@ import {
   unstretched,
 } from "./performance.ts";
 import type { PlayedBar, PlayedSection } from "./performance.ts";
-import type { Click, ClickGrid, Hold, PlayedNote, Passage } from "./performance.ts";
+import type { Click, ClickGrid, ClickLevel, Hold, PlayedNote, Passage } from "./performance.ts";
+import { fitPractice, practiceBeats, practiceSpan } from "./practice.ts";
+import type { Practice } from "./practice.ts";
 import { DEFAULT_CLICK_SOUNDS, click, clickVolume, loadClick } from "./metronome.ts";
 import type { ClickSounds } from "./metronome.ts";
 
@@ -145,6 +147,9 @@ export type PlayerSnapshot = {
   sections: PlayedSection[];
   /** Ses points d'orgue, qui allongent la durée de l'écoute. */
   holds: Hold[];
+  /** Le passage de travail, s'il y en a un, et, quand il sert, les temps du morceau qu'il joue (la partition les montre). */
+  practice: Practice | null;
+  practiceBeats: ReturnType<typeof practiceBeats> | null;
   error?: string;
 };
 
@@ -174,6 +179,8 @@ class Player {
     bars: [],
     sections: [],
     holds: [],
+    practice: null,
+    practiceBeats: null,
   };
   private listeners = new Set<() => void>();
   private context?: AudioContext;
@@ -235,12 +242,40 @@ class Player {
       sections: score ? playedSections(score, bars) : [],
       holds: this.holds,
     });
+    // le passage de travail suit le morceau changé : ramené dans ses mesures, ou retiré
+    this.publishPractice(fitPractice(this.snapshot.practice, bars.length));
+  }
+
+  /**
+   * Le passage de travail (ou plus de passage) : la lecture s'y tient. En cours de lecture, elle
+   * continue d'où elle en est si c'est dans le passage, sinon elle repart à son début ; en pause, elle s'y place.
+   */
+  setPractice(practice: Practice | null) {
+    this.publishPractice(fitPractice(practice, this.snapshot.bars.length));
+    const span = this.span();
+    const { state } = this.snapshot;
+    if (state === "playing") {
+      const now = this.now();
+      this.halt();
+      this.start(span && (now < span.from || now >= span.to) ? span.from : now);
+    } else if (state === "paused" && span && (this.pos < span.from || this.pos >= span.to)) this.pause(span.from);
+  }
+
+  private publishPractice(practice: Practice | null) {
+    const { bars } = this.snapshot;
+    this.set({ practice, practiceBeats: practice?.active ? practiceBeats(this.passages, bars, practice) : null });
+  }
+
+  /** Le passage de travail en instants joués, s'il sert, et s'il se lit en boucle. */
+  private span() {
+    const { practice, bars } = this.snapshot;
+    return practice?.active ? { ...practiceSpan(bars, practice), loop: practice.loop } : null;
   }
 
   /** Joue le morceau, depuis l'endroit de la pause s'il y en a une, sinon depuis le début. */
   async play(score: Score, bpm: number) {
     this.load(score);
-    const from = this.snapshot.state === "paused" ? this.pos : 0;
+    const from = this.snapshot.state === "paused" ? this.pos : (this.span()?.from ?? 0);
     this.halt();
     this.bpm = bpm;
     const run = this.run;
@@ -341,19 +376,23 @@ class Player {
     this.start(from);
   }
 
+  /** L'instant joué d'un instant du morceau, comme le prendrait un clic dessus (dans une reprise, le passage en cours). */
+  playedAt(tick: number): number | null {
+    const { state } = this.snapshot;
+    return playedTick(this.passages, tick, state === "playing" ? this.now() : state === "paused" ? this.pos : 0);
+  }
+
   /**
    * Place la lecture à l'instant du morceau `tick` : elle y repart si elle est en cours, sinon elle
    * y reprendra. Dans une reprise, c'est le passage en cours qui compte.
    */
   seek(tick: number) {
-    if (this.snapshot.state === "loading") return;
-    const playing = this.snapshot.state === "playing";
-    this.go(playedTick(this.passages, tick, playing ? this.now() : this.snapshot.state === "paused" ? this.pos : 0));
+    if (this.snapshot.state !== "loading") this.go(this.playedAt(tick));
   }
 
-  /** Revient au tout début du morceau. */
+  /** Revient au tout début du morceau, ou du passage de travail. */
   rewind() {
-    if (this.snapshot.state !== "loading") this.go(0);
+    if (this.snapshot.state !== "loading") this.go(this.span()?.from ?? 0);
   }
 
   private previousAt = 0;
@@ -397,8 +436,11 @@ class Player {
     if (this.snapshot.state !== "loading") this.go(entryStart(this.passages, entry));
   }
 
+  /** Place la lecture à l'instant joué pos ; hors du passage de travail, celui-ci se met en veille. */
   private go(pos: number | null) {
     if (pos === null) return;
+    const span = this.span();
+    if (span && (pos < span.from || pos >= span.to)) this.publishPractice({ ...this.snapshot.practice!, active: false });
     if (this.snapshot.state === "playing") {
       this.halt();
       this.start(pos);
@@ -460,7 +502,11 @@ class Player {
     this.voices = [];
   }
 
-  /** Joue depuis l'instant joué `from`, après le décompte s'il est demandé (au départ seulement). */
+  /**
+   * Joue depuis l'instant joué `from`, après le décompte s'il est demandé (au départ). Avec un passage
+   * de travail, la lecture s'arrête à sa fin et revient à son début ; en boucle, elle y repart, tour
+   * après tour, chacun précédé du décompte s'il est demandé.
+   */
   private start(from: number, counted = false) {
     const run = this.run;
     const context = this.context!;
@@ -472,58 +518,93 @@ class Player {
     const velocityOf = (playNote: PlayNote) =>
       factor[playNote.staff] ? Math.max(1, Math.min(127, Math.round(playNote.velocity * factor[playNote.staff]))) : playNote.velocity;
     const hs = this.holds;
-    // une portée muette n'est pas jouée : on la joue soi-même pendant que l'app joue les autres
+    const span = this.span();
+    const end = span?.to ?? playedLength(this.passages);
+    // une portée muette n'est pas jouée : on la joue soi-même pendant que l'app joue les autres ;
+    // dans un passage de travail, ce qui le dépasse est coupé à sa fin
     const muted = new Set(this.sound.muted);
-    const notes = playNotes(muted.size ? this.notes.filter((playedNote) => !muted.has(playedNote.staff)) : this.notes, this.bpm, from, hs);
+    const heard = this.notes.flatMap((playedNote) =>
+      muted.has(playedNote.staff) || (span && playedNote.start >= end)
+        ? []
+        : [span && playedNote.end > end ? cutAt(playedNote, end) : playedNote],
+    );
     const sec = secondsPerTick(this.bpm);
-    const zero = stretched(hs, from);
-    const length = (stretched(hs, playedLength(this.passages)) - zero) * sec;
-    // l'instant joué après `elapsed` secondes : pendant un point d'orgue, il avance deux fois moins vite
-    const played = (elapsed: number) => unstretched(hs, zero + Math.max(0, elapsed) / sec);
-    // le décompte : des temps au tempo de l'écoute, puis la musique ; un niveau sans son prend celui du bois
-    const count = counted && this.score ? countIn(this.score, this.passages, from) : [];
     const beatSec = TICKS_PER_BEAT * sec;
-    const start = context.currentTime + LEAD_IN + count.length * beatSec;
-    count.forEach((level, index) => {
-      const chosen = this.sound.clickSounds[level];
-      const at = context.currentTime + LEAD_IN + index * beatSec;
+    const sounds = this.sound.clickSounds;
+    // un tour, depuis l'instant joué `at` : ses notes et les coups du métronome, en secondes depuis son début, et sa durée
+    const lapFrom = (at: number) => {
+      const zero = stretched(hs, at);
+      return {
+        notes: playNotes(heard, this.bpm, at, hs),
+        beats: this.sound.metronome
+          ? this.clicks.flatMap((planned) => {
+              const sound = sounds[planned.level];
+              return planned.at >= at && planned.at < end && sound !== "none"
+                ? [{ time: (stretched(hs, planned.at) - zero) * sec, level: planned.level, sound }]
+                : [];
+            })
+          : [],
+        length: (stretched(hs, end) - zero) * sec,
+      };
+    };
+    // un coup du décompte ; un niveau sans son prend celui du bois
+    const countClick = (level: ClickLevel, at: number) => {
+      const chosen = sounds[level];
       this.voices.push({
         end: at + 0.1,
         stop: click(context, this.tick!, at, level, chosen === "none" ? (level === "downbeat" ? "high" : "wood") : chosen),
       });
-    });
+    };
+    // le décompte : des temps au tempo de l'écoute, puis la musique
+    const count = counted && this.score ? countIn(this.score, this.passages, from) : [];
+    const start = context.currentTime + LEAD_IN + count.length * beatSec;
+    count.forEach((level, index) => countClick(level, context.currentTime + LEAD_IN + index * beatSec));
+    // le premier tour part de `from` ; en boucle, les suivants partent du début du passage, après leur décompte
+    const first = lapFrom(from);
+    const again = span?.loop ? lapFrom(span.from) : undefined;
+    const lapCount = again && this.sound.countIn && this.score ? countIn(this.score, this.passages, span!.from) : [];
+    const gap = lapCount.length * beatSec;
+    // l'instant joué `elapsed` secondes après `at` : pendant un point d'orgue, il avance deux fois moins vite
+    const after = (at: number, elapsed: number) => unstretched(hs, stretched(hs, at) + Math.max(0, elapsed) / sec);
+    // l'instant joué après `elapsed` secondes ; pendant le décompte d'un tour, le début du passage
+    const played = (elapsed: number) => {
+      if (!again || elapsed < first.length) return after(from, elapsed);
+      const inLap = (elapsed - first.length) % (gap + again.length);
+      return inLap < gap ? span!.from : after(span!.from, inLap - gap);
+    };
     this.now = () => played(context.currentTime - start);
-    const sounds = this.sound.clickSounds;
-    const beats = this.sound.metronome
-      ? this.clicks.flatMap((planned) => {
-          const sound = sounds[planned.level];
-          return planned.at >= from && sound !== "none"
-            ? [{ time: (stretched(hs, planned.at) - zero) * sec, level: planned.level, sound }]
-            : [];
-        })
-      : [];
-    let next = 0,
-      nextBeat = 0;
+    // le tour en cours : où il commence (en secondes depuis le départ), et ce qui en est déjà programmé
+    let lap = { ...first, offset: 0, next: 0, nextBeat: 0 };
     // programmation par tranches : interrompre coupe aussi ce qui n'a pas encore été programmé
     const schedule = () => {
       const now = context.currentTime;
+      const ahead = now - start + LOOKAHEAD;
       this.voices = this.voices.filter((voice) => voice.end > now);
-      for (; next < notes.length && notes[next].time < now - start + LOOKAHEAD; next++) {
-        const note = notes[next];
-        const voice = voiceOf(note.staff);
-        if (!voice) continue;
-        const stop = voice.start({
-          note: note.midi,
-          velocity: velocityOf(note),
-          time: start + note.time,
-          duration: note.duration,
-          ...(note.filter ? { lpfCutoffHz: note.filter } : {}),
-        });
-        this.voices.push({ end: start + note.time + note.duration + RELEASE, stop });
-      }
-      for (; nextBeat < beats.length && beats[nextBeat].time < now - start + LOOKAHEAD; nextBeat++) {
-        const beat = beats[nextBeat];
-        this.voices.push({ end: start + beat.time + 0.1, stop: click(context, this.tick!, start + beat.time, beat.level, beat.sound) });
+      for (;;) {
+        for (; lap.next < lap.notes.length && lap.offset + lap.notes[lap.next].time < ahead; lap.next++) {
+          const note = lap.notes[lap.next];
+          const voice = voiceOf(note.staff);
+          if (!voice) continue;
+          const time = start + lap.offset + note.time;
+          const stop = voice.start({
+            note: note.midi,
+            velocity: velocityOf(note),
+            time,
+            duration: note.duration,
+            ...(note.filter ? { lpfCutoffHz: note.filter } : {}),
+          });
+          this.voices.push({ end: time + note.duration + RELEASE, stop });
+        }
+        for (; lap.nextBeat < lap.beats.length && lap.offset + lap.beats[lap.nextBeat].time < ahead; lap.nextBeat++) {
+          const beat = lap.beats[lap.nextBeat];
+          const time = start + lap.offset + beat.time;
+          this.voices.push({ end: time + 0.1, stop: click(context, this.tick!, time, beat.level, beat.sound) });
+        }
+        // le tour suivant, quand la fin de celui-ci approche : son décompte, puis sa musique
+        const lapEnd = lap.offset + lap.length;
+        if (!again || lap.next < lap.notes.length || lap.nextBeat < lap.beats.length || lapEnd >= ahead) break;
+        lapCount.forEach((level, index) => countClick(level, start + lapEnd + index * beatSec));
+        lap = { ...again, offset: lapEnd + gap, next: 0, nextBeat: 0 };
       }
     };
     schedule();
@@ -532,12 +613,20 @@ class Player {
     const follow = () => {
       if (run !== this.run) return;
       const elapsed = context.currentTime - start;
-      if (elapsed > length + TAIL) return this.stop();
-      this.set(elapsed < length ? this.at(played(elapsed)) : { tick: null, entry: null, played: null });
+      // la fin : du morceau, à l'arrêt ; d'un passage lu une fois, en pause à son début
+      if (!again && elapsed > first.length + TAIL) return span ? this.pause(span.from) : this.stop();
+      this.set(again || elapsed < first.length ? this.at(played(elapsed)) : { tick: null, entry: null, played: null });
       this.frame = requestAnimationFrame(follow);
     };
     this.frame = requestAnimationFrame(follow);
   }
 }
+
+/** Une note coupée à l'instant joué `end` (la fin d'un passage de travail), sa trille aussi. */
+const cutAt = (playedNote: PlayedNote, end: number): PlayedNote => ({
+  ...playedNote,
+  end,
+  ...(playedNote.trill ? { trill: { ...playedNote.trill, until: Math.min(playedNote.trill.until, end) } } : {}),
+});
 
 export const player = new Player();

@@ -16,6 +16,7 @@ import { FONT, GREY, INK } from "./drawing.ts";
 import OrderLine from "./OrderLine.vue";
 import PageHeader from "./PageHeader.vue";
 import QrCard from "./QrCard.vue";
+import PracticeVeil from "./PracticeVeil.vue";
 import PlayCursor from "./PlayCursor.vue";
 import SeekAreas from "./SeekAreas.vue";
 import ChordGrid from "./system/ChordGrid.vue";
@@ -68,6 +69,7 @@ const { still = false } = defineProps<{
     <text :x="PAGE.w / 2" :y="PAGE.h - 8" font-size="2.6" text-anchor="middle" :fill="GREY">{{ page.index + 1 }} / {{ total }}</text>
     <!-- ce qui ne sert qu'à l'écran, jamais imprimé -->
     <g v-if="!still" class="print:hidden">
+      <PracticeVeil :systems="page.systems" />
       <TextMarks :systems="page.systems" />
       <SeekAreas :systems="page.systems" />
       <PlayCursor :page="page" :look-ahead="options.lookAhead" />

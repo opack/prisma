@@ -53,6 +53,9 @@ import { useSettingsAutosave } from "./options/useSettingsAutosave.ts";
 import ListenControls from "./playback/ListenControls.vue";
 import Progress from "./playback/Progress.vue";
 import { usePieceSound } from "./playback/usePieceSound.ts";
+import { markPracticeHere, usePractice } from "./playback/usePractice.ts";
+import { usePracticeMenu } from "./playback/usePracticeMenu.ts";
+import PracticeMenuAt from "./playback/PracticeMenuAt.vue";
 import ReferenceView from "./reference/ReferenceView.vue";
 import BeatMenu from "./retouch/BeatMenu.vue";
 import RetouchMenu from "./retouch/RetouchMenu.vue";
@@ -142,6 +145,8 @@ const errors = useErrors(
 );
 
 const sound = usePieceSound(score);
+usePractice();
+const practiceMenu = usePracticeMenu();
 const metronome = useMetronomeTool(score);
 const linked = computed(() => !reading.value && options.value.scoreToText);
 const retouch = useRetouch({ source, rewrite: doc.rewrite, editor, linked, score });
@@ -171,6 +176,7 @@ useShortcuts({
   editor: () => setEditing(!editing.value),
   zoom: (direction) => (direction ? zoomBy(direction) : setView({ zoom: 1 })),
   fullScreen: toggleFullScreen,
+  practice: markPracticeHere,
 });
 
 const menus = computed(() =>
@@ -377,6 +383,12 @@ function onFileChosen(event: Event) {
             @close="retouch.close"
           />
           <BeatMenu v-if="beatRetouch.menu.value" v-bind="beatRetouch.menu.value" @act="beatRetouch.act" @close="beatRetouch.close" />
+          <PracticeMenuAt
+            v-if="practiceMenu.menu.value"
+            v-bind="practiceMenu.menu.value"
+            @act="practiceMenu.act"
+            @close="practiceMenu.close"
+          />
           <EngraveProblem
             :problems="errors.problems.value"
             :fixed="errors.fixed.value"

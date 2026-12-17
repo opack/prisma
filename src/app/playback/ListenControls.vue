@@ -2,7 +2,7 @@
 /**
  * Les commandes d'écoute de la barre : début, section précédente, lecture et pause, section
  * suivante, arrêt ; le tempo, celui de la partition par défaut, qu'on peut changer (même en cours de
- * lecture) puis rétablir ; le suivi de la lecture, le métronome et les parties jouées. Sa place :
+ * lecture) puis rétablir ; le suivi de la lecture, le métronome, les parties jouées et le passage de travail. Sa place :
  * dans la barre (bar), tout, ses réglages en moins quand la place manque (crowded:) ; sous le bouton
  * ⋯ (more), ses réglages seuls.
  */
@@ -16,6 +16,7 @@ import { ButtonGroup } from "../ui/button-group";
 import MetronomeMenu from "./MetronomeMenu.vue";
 import PartsMenu from "./PartsMenu.vue";
 import PlayIcon from "./PlayIcon.vue";
+import PracticeMenu from "./PracticeMenu.vue";
 import { useFollowing, usePlayer } from "./state.ts";
 import TempoControl from "./TempoControl.vue";
 import type { usePieceSound } from "./usePieceSound.ts";
@@ -149,5 +150,6 @@ const setting = computed(() => (bar.value ? "crowded:hidden" : ""));
       @instrument="sound.setInstrument"
       @volume="sound.setVolume"
     />
+    <PracticeMenu :disabled="disabled" />
   </span>
 </template>

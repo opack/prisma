@@ -420,6 +420,36 @@ test("app parties jouées", async ({ page }) => {
   await expect(page).toHaveScreenshot("app-parties.png");
 });
 
+// le passage de travail, sur deux systèmes : la partition voilée autour, la piste et ses poignées ; ses réglages
+test("app passage", async ({ page }) => {
+  await openApp(page, { source: GYMNOPEDIE, editing: false, view: { progress: true } });
+  await page.getByRole("button", { name: "Réglages du passage" }).click();
+  const panel = page.getByRole("dialog", { name: "Passage" });
+  for (const [name, bar] of [
+    ["Première mesure du passage", "9"],
+    ["Dernière mesure du passage", "17"],
+  ]) {
+    await panel.getByRole("spinbutton", { name }).fill(bar);
+    await panel.getByRole("spinbutton", { name }).press("Enter");
+  }
+  await settle(page);
+  await expect(page).toHaveScreenshot("app-passage-reglages.png");
+  await page.keyboard.press("Escape");
+  await settle(page);
+  await expect(page).toHaveScreenshot("app-passage.png");
+});
+
+// le passage depuis la partition : un clic droit (au doigt, un appui long) sur une mesure
+test("app passage sur la partition", async ({ page }) => {
+  await openApp(page, { source: CLAIR_SECTIONS, editing: false });
+  await page
+    .locator(".page .system-area")
+    .nth(1)
+    .click({ button: "right", position: { x: 40, y: 30 } });
+  await settle(page);
+  await expect(page).toHaveScreenshot("app-passage-partition.png");
+});
+
 test("app métronome", async ({ page }) => {
   await openApp(page, { source: CLAIR_SECTIONS });
   await page.getByRole("button", { name: "Battre" }).click();
