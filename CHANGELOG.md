@@ -2,6 +2,10 @@
 
 Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en haut.
 
+## 0.14.2 — 17 décembre 2026
+
+- Le lien des outils vers les options du métronome ne laisse plus de travail inutile derrière lui à chaque clic.
+
 ## 0.14.1 — 17 décembre 2026
 
 - Dans Outils › Métronome, un clic sur « Partition › Options › Métronome » vous mène droit aux sons et au volume du métronome ; il continue de battre pendant que vous les réglez.
