@@ -33,7 +33,7 @@ import {
 } from "./performance.ts";
 import type { PlayedBar, PlayedSection } from "./performance.ts";
 import type { Click, ClickGrid, ClickLevel, Hold, PlayedNote, Passage } from "./performance.ts";
-import { fitPractice, practiceBeats, practiceSpan } from "./practice.ts";
+import { fitPractice, playedBarsAt, practiceBeats, practiceSpan } from "./practice.ts";
 import type { Practice } from "./practice.ts";
 import { DEFAULT_CLICK_SOUNDS, click, clickVolume, loadClick } from "./metronome.ts";
 import type { ClickSounds } from "./metronome.ts";
@@ -264,6 +264,16 @@ class Player {
   private publishPractice(practice: Practice | null) {
     const { bars } = this.snapshot;
     this.set({ practice, practiceBeats: practice?.active ? practiceBeats(this.passages, bars, practice) : null });
+  }
+
+  /** Les temps du morceau que jouerait ce passage (un passage en train d'être glissé, que la partition montre). */
+  practiceBeatsOf(practice: Practice) {
+    return practiceBeats(this.passages, this.snapshot.bars, practice);
+  }
+
+  /** Les mesures jouées (une par tour) où se joue l'instant du morceau `tick`. */
+  playedBarsOf(tick: number) {
+    return playedBarsAt(this.passages, this.snapshot.bars, tick);
   }
 
   /** Le passage de travail en instants joués, s'il sert, et s'il se lit en boucle. */

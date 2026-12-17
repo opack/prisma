@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { passages, playedBars, playedSections } from "../performance.ts";
-import { fitPractice, markPractice, practiceBeats, practiceLabel, practiceSpan, sectionPractice } from "../practice.ts";
+import {
+  dragPractice,
+  fitPractice,
+  markPractice,
+  playedBarsAt,
+  practiceBeats,
+  practiceLabel,
+  practiceSpan,
+  sectionPractice,
+} from "../practice.ts";
 import { parsePrisma, TICKS_PER_BEAT } from "../../../core/index.ts";
 import type { Score } from "../../../core/index.ts";
 
@@ -57,6 +66,18 @@ describe("le passage de travail", () => {
     expect([...lit.beats].sort()).toEqual([0, 1, 3]);
     expect(lit.first).toBe(3);
     expect(lit.last).toBe(1);
+  });
+
+  it("se glisse sur la partition : une mesure rejouée prend le tour le plus proche de l'autre borne", () => {
+    // la mesure 4 (temps 3) se joue aux 4e et 6e mesures jouées ; la mesure 1, aux 1re et 7e
+    expect(playedBarsAt(route, bars, 3 * TICKS_PER_BEAT)).toEqual([3, 5]);
+    expect(playedBarsAt(route, bars, 0)).toEqual([0, 6]);
+    // le début sur la mesure 4, la fin étant la 7e jouée : le second tour, le plus proche
+    expect(dragPractice(practice(0, 6), "start", [3, 5])).toEqual(practice(5, 6));
+    // la fin sur la mesure 1, le début étant la 3e jouée : le retour de A, seul après lui
+    expect(dragPractice(practice(2, 4), "end", [0, 6])).toEqual(practice(2, 6));
+    // la fin avant le début : le passage se réduit à cette mesure
+    expect(dragPractice(practice(4, 5), "end", [1])).toEqual(practice(1, 1));
   });
 
   it("se dit en clair", () => {

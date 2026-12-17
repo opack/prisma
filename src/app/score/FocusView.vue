@@ -110,9 +110,9 @@ const role = (index: number) =>
       >
         <rect :x="frame.x0" :y="top(systems[index])" :width="frame.width" :height="frame.height" fill="#fff" />
         <SystemView :system="systems[index]" :options="options" :names="index === 0 || options.namesEverySystem" />
-        <TextMarks :systems="[systems[index]]" />
-        <PracticeVeil :systems="[systems[index]]" />
         <SeekAreas :systems="[systems[index]]" />
+        <PracticeVeil :systems="[systems[index]]" />
+        <TextMarks :systems="[systems[index]]" />
         <CursorRect v-if="index === playing" :system="systems[index]" :column="column" />
       </svg>
     </div>
