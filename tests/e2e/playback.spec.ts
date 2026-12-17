@@ -171,5 +171,38 @@ test.describe("l'écoute", () => {
       await page.reload();
       await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 10 à 13, en boucle");
     });
+
+    test("sur la partition, un clic droit sur une mesure ouvre le passage à cette mesure", async ({ page }) => {
+      await openApp(page, { source: CLAIR_SECTIONS, editing: false, view: { progress: true } });
+      const systems = page.locator(".page .system-area");
+      // le second système, la section B, jouée en troisième (A A B A) : la 9e mesure jouée
+      await systems.nth(1).click({ button: "right", position: { x: 40, y: 30 } });
+      const menu = page.getByRole("menu", { name: "Passage" });
+      await expect(menu.getByText("Mesure 9, section B")).toBeVisible();
+      await menu.getByRole("menuitem", { name: "Toute la section B" }).click();
+      await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 9 à 12, en boucle");
+      // une mesure de A, jouée trois fois : son premier tour, l'écoute étant au début
+      await systems.nth(0).click({ button: "right", position: { x: 40, y: 30 } });
+      await menu.getByRole("menuitem", { name: "Début du passage ici" }).click();
+      await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 1 à 12, en boucle");
+      await systems.nth(0).click({ button: "right", position: { x: 40, y: 30 } });
+      await menu.getByRole("menuitem", { name: "Retirer le passage" }).click();
+      await expect(passage(page)).toHaveAttribute("title", "Passage : lire seulement la section jouée");
+    });
+
+    test("au doigt, un appui long ouvre le même menu, sans placer la lecture au lever du doigt", async ({ page }) => {
+      await openApp(page, { source: CLAIR_SECTIONS, editing: false, view: { progress: true } });
+      const area = page.locator(".page .system-area").nth(1);
+      const box = (await area.boundingBox())!;
+      const at = { clientX: box.x + 40, clientY: box.y + 30, pointerType: "touch", isPrimary: true, bubbles: true };
+      await area.dispatchEvent("pointerdown", at);
+      await page.waitForTimeout(700);
+      await expect(page.getByRole("menu", { name: "Passage" })).toBeVisible();
+      await area.dispatchEvent("pointerup", at);
+      await area.dispatchEvent("click", at);
+      await expect(track(page)).toHaveAttribute("aria-valuetext", "mesure 1 sur 16, section A");
+      await page.getByRole("menuitem", { name: "Fin du passage ici" }).click();
+      await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 1 à 9, en boucle");
+    });
   });
 });

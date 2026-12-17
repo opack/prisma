@@ -6,6 +6,7 @@ Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en 
 
 - Pour travailler un passage, le bouton Passage (crochets, à côté des parties jouées) n'écoute que la section en cours, en boucle. Sa flèche choisit les mesures, le début ou la fin à la mesure jouée, toute la section, et la lecture en boucle ou une seule fois. Les touches [ et ] posent aussi le début et la fin.
 - Le passage peut courir sur plusieurs sections : ses mesures se comptent dans l'ordre où elles se jouent, comme sur la piste de lecture. Sur la partition, le reste est pâli et un crochet marque chaque bout ; sur la piste, deux poignées se glissent pour l'ajuster.
+- Sur la partition, un appui long sur une mesure (un clic droit à la souris) ouvre un petit menu : début ou fin du passage à cette mesure, toute sa section, ou retirer le passage.
 - Un saut hors du passage le met en veille, sans le perdre ; il est gardé pour la partition ouverte, et oublié quand vous en ouvrez une autre. Rien n'en va dans le fichier ni dans le lien de partage.
 
 ## 0.14.2 — 17 décembre 2026

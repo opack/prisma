@@ -376,14 +376,18 @@ class Player {
     this.start(from);
   }
 
+  /** L'instant joué d'un instant du morceau, comme le prendrait un clic dessus (dans une reprise, le passage en cours). */
+  playedAt(tick: number): number | null {
+    const { state } = this.snapshot;
+    return playedTick(this.passages, tick, state === "playing" ? this.now() : state === "paused" ? this.pos : 0);
+  }
+
   /**
    * Place la lecture à l'instant du morceau `tick` : elle y repart si elle est en cours, sinon elle
    * y reprendra. Dans une reprise, c'est le passage en cours qui compte.
    */
   seek(tick: number) {
-    if (this.snapshot.state === "loading") return;
-    const playing = this.snapshot.state === "playing";
-    this.go(playedTick(this.passages, tick, playing ? this.now() : this.snapshot.state === "paused" ? this.pos : 0));
+    if (this.snapshot.state !== "loading") this.go(this.playedAt(tick));
   }
 
   /** Revient au tout début du morceau, ou du passage de travail. */

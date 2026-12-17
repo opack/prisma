@@ -75,16 +75,16 @@ export function togglePractice() {
   player.setPractice(practice ? { ...practice, active: !practice.active } : sectionPractice(sections, currentBar()));
 }
 
-/** Le passage sur toute la section jouée. */
-export function practiceSection() {
+/** Le passage sur toute la section de la mesure jouée `bar` (par défaut, celle qu'on joue). */
+export function practiceSection(bar = currentBar()) {
   const { practice, sections } = player.getSnapshot();
-  if (sections.length) player.setPractice(sectionPractice(sections, currentBar(), practice?.loop ?? true));
+  if (sections.length) player.setPractice(sectionPractice(sections, bar, practice?.loop ?? true));
 }
 
-/** Le passage commence, ou finit, à la mesure jouée. */
-export function markPracticeHere(edge: "start" | "end") {
+/** Le passage commence, ou finit, à la mesure jouée `bar` (par défaut, celle qu'on joue). */
+export function markPracticeHere(edge: "start" | "end", bar = currentBar()) {
   const { practice, bars } = player.getSnapshot();
-  if (bars.length) player.setPractice(markPractice(practice, currentBar(), edge, bars.length));
+  if (bars.length) player.setPractice(markPractice(practice, bar, edge, bars.length));
 }
 
 /** Le passage sur les mesures jouées [first, last] (comptées depuis 0), mis en service. */
