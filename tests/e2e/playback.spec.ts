@@ -195,20 +195,25 @@ test.describe("l'écoute", () => {
       await passage(page).click();
       await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 1 à 4, en boucle");
       const systems = page.locator(".page .system-area");
-      const drag = async (name: string, to: { x: number; y: number }) => {
+      const drag = async (name: string, to: { x: number; y: number }, whileHeld?: () => Promise<void>) => {
         const grip = (await page.getByLabel(name).boundingBox())!;
         await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
         await page.mouse.down();
         await page.mouse.move(to.x, to.y, { steps: 5 });
+        await whileHeld?.();
         await page.mouse.up();
       };
       // la fin, de la 4e mesure (fin du premier système) à la 2e mesure du second système (B, 10e jouée)
       const second = (await systems.nth(1).boundingBox())!;
-      await drag("Crochet de la fin du passage", { x: second.x + second.width * 0.35, y: second.y + second.height / 2 });
+      // la piste de lecture suit le crochet avant qu'on le lâche
+      await drag("Crochet de la fin du passage", { x: second.x + second.width * 0.35, y: second.y + second.height / 2 }, () =>
+        expect(page.getByRole("slider", { name: "Fin du passage" })).toHaveAttribute("aria-valuetext", /mesures 1 à 10/),
+      );
       await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 1 à 10, en boucle");
-      // le début, sur la 3e mesure du premier système (A) : le tour le plus proche de la fin, le second A
+      // le début, sur la 3e mesure du premier système (A) : le tour le plus proche de la fin, le second A.
+      // Le pointeur passe au-dessus de la portée : le crochet suit le système le plus proche
       const first = (await systems.nth(0).boundingBox())!;
-      await drag("Crochet du début du passage", { x: first.x + first.width * 0.6, y: first.y + first.height / 2 });
+      await drag("Crochet du début du passage", { x: first.x + first.width * 0.6, y: first.y - 12 });
       await expect(passage(page)).toHaveAttribute("title", "Passage : mesures 7 à 10, en boucle");
     });
 

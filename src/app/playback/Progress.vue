@@ -16,7 +16,7 @@ import { player, secondsPerTick } from "./player.ts";
 import { practiceLabel } from "./practice.ts";
 import SectionMark from "./SectionMark.vue";
 import { usePlayer } from "./state.ts";
-import { setPracticeBars } from "./usePractice.ts";
+import { practiceDraft, setPracticeBars } from "./usePractice.ts";
 
 const { bpm } = defineProps<{ bpm: number }>();
 
@@ -57,11 +57,11 @@ const total = computed(() => time(bars.value[barCount.value - 1].end));
 const elapsed = computed(() =>
   dragged.value !== null ? time(bars.value[dragged.value].at) : played.value === null ? null : time(played.value),
 );
-// le passage de travail, et pendant qu'on en glisse une poignée, ses mesures au lâcher
+// le passage de travail, et pendant qu'on en glisse une poignée (ici ou un crochet sur la
+// partition), ses mesures au lâcher : la piste et le voile les suivent ensemble
 const grabbed = ref<"first" | "last" | null>(null);
-const draft = ref<{ first: number; last: number } | null>(null);
 const practice = computed(() => playerState.value.practice);
-const range = computed(() => draft.value ?? practice.value);
+const range = computed(() => practiceDraft.value ?? practice.value);
 const shownSection = computed(() => (shown.value === null ? undefined : sectionOf(shown.value)));
 
 function seek(bar: number) {
@@ -92,15 +92,18 @@ function placeHandle(edge: "first" | "last", boundary: number) {
 function grab(edge: "first" | "last", event: PointerEvent) {
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   grabbed.value = edge;
-  draft.value = { first: range.value!.first, last: range.value!.last };
+  practiceDraft.value = practice.value;
 }
 function slide(event: PointerEvent) {
-  if (grabbed.value) draft.value = placeHandle(grabbed.value, boundaryFromX(event.clientX));
+  if (grabbed.value && practiceDraft.value)
+    practiceDraft.value = { ...practiceDraft.value, ...placeHandle(grabbed.value, boundaryFromX(event.clientX)) };
 }
 function drop() {
-  if (draft.value) setPracticeBars(draft.value.first, draft.value.last);
+  if (!grabbed.value) return;
+  const draft = practiceDraft.value;
   grabbed.value = null;
-  draft.value = null;
+  practiceDraft.value = null;
+  if (draft) setPracticeBars(draft.first, draft.last);
 }
 function nudge(edge: "first" | "last", event: KeyboardEvent) {
   const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
@@ -177,7 +180,7 @@ function release() {
         v-if="range"
         :class="[
           'absolute top-1/2 h-3.5 -translate-y-1/2 rounded-sm pointer-events-none',
-          practice?.active || draft ? 'bg-brand/25' : 'bg-dim/15',
+          practice?.active || practiceDraft ? 'bg-brand/25' : 'bg-dim/15',
         ]"
         :style="{ left: percent(range.first), width: percent(range.last + 1 - range.first) }"
       />
@@ -217,7 +220,7 @@ function release() {
           @pointercancel="drop"
           @keydown.stop="nudge(edge, $event)"
         >
-          <span :class="['w-1 h-full rounded-full', practice?.active || draft ? 'bg-brand' : 'bg-dim']" />
+          <span :class="['w-1 h-full rounded-full', practice?.active || practiceDraft ? 'bg-brand' : 'bg-dim']" />
         </span>
       </template>
       <!-- sous le pointeur : la mesure où l'on tombera, à quel temps, et sa section -->

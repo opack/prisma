@@ -4,7 +4,7 @@ Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en 
 
 ## 0.16.0 — 17 décembre 2026
 
-- Les crochets du passage se glissent directement sur la partition, à la souris ou au doigt, par leur pastille : le début se cale sur un début de mesure, la fin sur une fin, d'un système ou d'une page à l'autre.
+- Les crochets du passage se glissent directement sur la partition, à la souris ou au doigt, saisis par leur trait : le début se cale sur un début de mesure, la fin sur une fin, d'un système ou d'une page à l'autre. La piste de lecture suit le glissé.
 
 ## 0.15.0 — 17 décembre 2026
 

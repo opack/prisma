@@ -8,14 +8,28 @@ import { nearestColumn } from "./geometry.ts";
 /** Le système de chaque zone posée sur la page. */
 export const systemAreas = new WeakMap<Element, PlacedSystem>();
 
-/** L'instant du morceau de la case sous ce point de l'écran (la plus proche dans son système), ou null hors des systèmes. */
+/** L'instant du morceau de la case la plus proche de ce point de l'écran, dans le système le plus proche (null sans système affiché). */
 export function tickAt(clientX: number, clientY: number): number | null {
-  for (const element of document.elementsFromPoint(clientX, clientY)) {
-    const placed = systemAreas.get(element);
-    const matrix = placed && (element as SVGGraphicsElement).getScreenCTM();
-    if (!placed || !matrix) continue;
-    const { x } = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
-    return (placed.sys.columns[nearestColumn(placed, x)] as { t: number }).t;
+  const area = areaAt(clientX, clientY) ?? nearestArea(clientX, clientY);
+  const placed = area && systemAreas.get(area);
+  const matrix = placed && (area as SVGGraphicsElement).getScreenCTM();
+  if (!placed || !matrix) return null;
+  const { x } = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
+  return (placed.sys.columns[nearestColumn(placed, x)] as { t: number }).t;
+}
+
+const areaAt = (clientX: number, clientY: number) =>
+  document.elementsFromPoint(clientX, clientY).find((element) => systemAreas.has(element));
+
+/** Hors des systèmes (au-dessus d'une portée, dans une marge) : la zone affichée la plus proche du point. */
+function nearestArea(clientX: number, clientY: number) {
+  let nearest: Element | undefined;
+  let nearestDistance = Infinity;
+  for (const element of document.querySelectorAll(".system-area")) {
+    if (!systemAreas.has(element)) continue;
+    const box = element.getBoundingClientRect();
+    const distance = Math.hypot(Math.max(box.left - clientX, 0, clientX - box.right), Math.max(box.top - clientY, 0, clientY - box.bottom));
+    if (distance < nearestDistance) [nearest, nearestDistance] = [element, distance];
   }
-  return null;
+  return nearest;
 }
