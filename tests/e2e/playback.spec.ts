@@ -57,8 +57,12 @@ test.describe("l'écoute", () => {
     const music = page.getByRole("button", { name: "Musique", exact: true });
     await expect(music).toHaveAttribute("title", "Musique : toutes les portées jouées");
     await page.getByRole("button", { name: "Parties et instruments" }).click();
-    const staves = page.getByRole("dialog", { name: "Parties et instruments" }).getByRole("checkbox");
-    await staves.first().uncheck();
+    const panel = page.getByRole("dialog", { name: "Parties et instruments" });
+    await panel
+      .getByRole("button", { name: /^Rendre muette/ })
+      .first()
+      .click();
+    await expect(panel.getByRole("button", { name: /^Entendre/ })).toHaveCount(1);
     await expect(music).toHaveAttribute("title", /^Musique : 1 portée muette sur \d+$/);
     await page.keyboard.press("Escape");
     await music.click();

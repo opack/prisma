@@ -4,7 +4,8 @@ Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en 
 
 ## 0.17.0 — 17 décembre 2026
 
-- Vous pouvez masquer une portée sur la partition, la main gauche par exemple, pour ne lire que la main droite : un œil à côté de chaque portée, dans le menu Parties et instruments. Les systèmes se resserrent en hauteur mais gardent leurs mesures, la pédale reste affichée, et un œil barré dans la marge remontre la portée d'un clic. Masquer ne coupe pas le son : la portée reste jouée tant qu'elle est cochée.
+- Vous pouvez masquer une portée sur la partition, la main gauche par exemple, pour ne lire que la main droite : un œil à côté de chaque portée, dans le menu Parties et instruments. Les systèmes se resserrent en hauteur mais gardent leurs mesures, la pédale reste affichée, et un œil barré dans la marge remontre la portée d'un clic. Masquer ne coupe pas le son.
+- Dans ce même menu, un haut-parleur, barré ou non, remplace la case à cocher de chaque portée : il dit clairement que c'est le son qu'on coupe ou qu'on rend. Les boutons du bas deviennent « Tout entendre » et « Tout couper ».
 
 ## 0.16.0 — 17 décembre 2026
 
