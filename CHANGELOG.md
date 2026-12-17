@@ -2,6 +2,11 @@
 
 Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en haut.
 
+## 0.14.1 — 17 décembre 2026
+
+- Dans Outils › Métronome, un clic sur « Partition › Options › Métronome » vous mène droit aux sons et au volume du métronome ; il continue de battre pendant que vous les réglez.
+- En bas d'Options › Métronome, un lien ouvre le métronome seul.
+
 ## 0.14.0 — 16 décembre 2026
 
 - Un métronome seul, sans lancer l'écoute : menu Outils › Métronome, ou le bouton clé à molette à côté de l'engrenage. Il bat en boucle jusqu'à ce que vous l'arrêtiez, même tiroir fermé : le bouton des outils reste enfoncé et clignote à chaque temps.

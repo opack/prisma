@@ -16,7 +16,8 @@ const TABS = [{ id: "metronome", label: "Métronome" }] as const;
 type Tab = (typeof TABS)[number]["id"];
 
 defineProps<{ metronome: Metronome }>();
-const emit = defineEmits<{ close: [] }>();
+/** sounds : aller aux options du métronome (ses sons, son volume). */
+const emit = defineEmits<{ close: []; sounds: [] }>();
 
 // les lignes des options servent ici : des réglages sans portée, propres à l'outil
 provide(PORTEE, ref<Portee>("general"));
@@ -51,7 +52,7 @@ const tab = computed(() => (TABS.some((item) => item.id === tabChoice.value) ? t
       </button>
     </nav>
     <div class="overflow-auto px-4 pt-2 pb-4" role="tabpanel" :aria-label="TABS.find((item) => item.id === tab)?.label">
-      <MetronomeTool v-if="tab === 'metronome'" :metronome="metronome" />
+      <MetronomeTool v-if="tab === 'metronome'" :metronome="metronome" @sounds="emit('sounds')" />
     </div>
   </aside>
 </template>
