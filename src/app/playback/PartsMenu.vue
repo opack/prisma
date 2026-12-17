@@ -86,6 +86,32 @@ const toggles = ({ staff, label }: { staff: number; label: string }) => ({
   muted: muted.includes(staff),
   lastShown: lastShown(staff),
 });
+/** Les numéros des portées d'une partie. */
+const stavesOf = (staves: { staff: number }[]) => staves.map(({ staff }) => staff);
+/**
+ * Une partie basculée d'un coup : toutes ses portées rendues si toutes y étaient (masquées, muettes),
+ * sinon toutes ajoutées.
+ */
+function switched(list: number[], staves: { staff: number }[]): number[] {
+  const own = stavesOf(staves);
+  return own.every((staff) => list.includes(staff))
+    ? list.filter((staff) => !own.includes(staff))
+    : [...new Set([...list, ...own])].sort((first, second) => first - second);
+}
+/** Ce que les bascules d'une partie montrent : masquée si toutes ses portées le sont, muette de même, ou « à moitié ». */
+function partToggles({ name, staves }: { name?: string; staves: { staff: number }[] }) {
+  const own = stavesOf(staves);
+  const allMuted = own.every((staff) => muted.includes(staff));
+  const allHidden = own.every((staff) => hidden.includes(staff));
+  // les autres portées montrées : sans elles, la partie ne se masque pas
+  const othersShown = names.value.some((_, staff) => !own.includes(staff) && !hidden.includes(staff));
+  return {
+    label: name || "Partie",
+    hidden: allHidden,
+    muted: allMuted || (own.some((staff) => muted.includes(staff)) ? ("some" as const) : false),
+    lastShown: !allHidden && !othersShown,
+  };
+}
 const decibelsText = (decibels: number) => `${decibels > 0 ? `+${decibels}` : decibels < 0 ? `−${-decibels}` : "0"} dB`;
 const suffix = (name?: string) => (name ? ` : ${name}` : "");
 </script>
@@ -132,10 +158,13 @@ const suffix = (name?: string) => (name ? ` : ${name}` : "");
             @shown="toggleShown(group.staves[0].staff)"
             @heard="toggle(group.staves[0].staff)"
           />
-          <template v-else>
-            <span class="col-span-2" />
-            <span class="ml-1 font-semibold">{{ group.name || "Partie" }}</span>
-          </template>
+          <StaffToggles
+            v-else
+            part
+            v-bind="partToggles(group)"
+            @shown="emit('hidden', switched(hidden, group.staves))"
+            @heard="emit('muted', switched(muted, group.staves))"
+          />
           <span class="inline-flex items-center gap-1">
             <select
               class="max-w-[11em] px-1 py-0.5 bg-white border border-line rounded"

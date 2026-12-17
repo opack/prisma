@@ -58,10 +58,12 @@ test.describe("l'écoute", () => {
     await expect(music).toHaveAttribute("title", "Musique : toutes les portées jouées");
     await page.getByRole("button", { name: "Parties et instruments" }).click();
     const panel = page.getByRole("dialog", { name: "Parties et instruments" });
-    await panel
-      .getByRole("button", { name: /^Rendre muette/ })
-      .first()
-      .click();
+    // la partie basculée d'un coup : toutes ses portées muettes, puis toutes rendues
+    await panel.getByRole("button", { name: "Rendre muette : Partie" }).click();
+    await expect(panel.getByRole("button", { name: /^Entendre/ })).toHaveCount(3);
+    await panel.getByRole("button", { name: "Entendre : Partie" }).click();
+    await expect(panel.getByRole("button", { name: /^Entendre/ })).toHaveCount(0);
+    await panel.getByRole("button", { name: "Rendre muette : Main droite" }).click();
     await expect(panel.getByRole("button", { name: /^Entendre/ })).toHaveCount(1);
     await expect(music).toHaveAttribute("title", /^Musique : 1 portée muette sur \d+$/);
     await page.keyboard.press("Escape");
@@ -78,10 +80,11 @@ test.describe("l'écoute", () => {
     await page.getByRole("button", { name: "Parties et instruments" }).click();
     const panel = page.getByRole("dialog", { name: "Parties et instruments" });
     const hide = panel.getByRole("button", { name: /^Masquer sur la partition/ });
-    await expect(hide).toHaveCount(2);
+    // la partie, puis ses deux portées
+    await expect(hide).toHaveCount(3);
     await hide.last().click();
-    // la dernière portée montrée ne se masque pas
-    await expect(panel.getByRole("button", { name: /^Masquer sur la partition/ })).toBeDisabled();
+    // la dernière portée montrée ne se masque pas, ni sa partie
+    for (const button of await hide.all()) await expect(button).toBeDisabled();
     await page.keyboard.press("Escape");
     // un œil barré par système, à la place de la portée masquée
     await expect(shown.first()).toBeVisible();
