@@ -26,6 +26,8 @@ const playerState = usePlayer();
 const practice = computed(() => playerState.value.practice);
 const barCount = computed(() => playerState.value.bars.length);
 const active = computed(() => !!practice.value?.active);
+// sans sections, « toute la section » serait tout le morceau : retirer le passage suffit
+const hasSections = computed(() => playerState.value.sections.some((section) => section.label));
 const title = computed(() => {
   const current = practice.value;
   if (!current) return "Passage : lire seulement la section jouée";
@@ -102,7 +104,9 @@ function setBound(edge: "first" | "last", event: Event) {
         <Button variant="outline" size="sm" title="Le passage finit à la mesure jouée (touche ])" @click="markPracticeHere('end')">
           Fin ici
         </Button>
-        <Button variant="outline" size="sm" title="Le passage sur toute la section jouée" @click="practiceSection">Toute la section</Button>
+        <Button v-if="hasSections" variant="outline" size="sm" title="Le passage sur toute la section jouée" @click="practiceSection"
+          >Toute la section</Button
+        >
       </div>
       <PopoverCheck v-if="practice" :model-value="practice.loop" @update:model-value="setPracticeLoop"> En boucle </PopoverCheck>
       <Button variant="outline" size="sm" class="justify-self-start" :disabled="!practice" @click="clearPractice">

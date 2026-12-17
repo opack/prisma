@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Le passage de travail, ouvert sur la partition par un appui long ou un clic droit sur une
- * mesure : il commence ou finit à cette mesure, prend toute sa section, ou se retire. Le menu
+ * mesure : il commence ou finit à cette mesure, prend toute sa section (s'il y a des sections), ou se retire. Le menu
  * s'ouvre à côté du doigt ; Échap ou un toucher ailleurs le ferme.
  */
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "../ui/dropdown-menu";
@@ -31,9 +31,9 @@ const emit = defineEmits<{ act: [action: PracticeAction]; close: [] }>();
       <DropdownMenuLabel>{{ title }}</DropdownMenuLabel>
       <DropdownMenuItem class="touch:min-h-11" @select="emit('act', 'start')">Début du passage ici</DropdownMenuItem>
       <DropdownMenuItem class="touch:min-h-11" @select="emit('act', 'end')">Fin du passage ici</DropdownMenuItem>
-      <DropdownMenuItem class="touch:min-h-11" @select="emit('act', 'section')">
-        {{ section ? `Toute la section ${section}` : "Tout le morceau" }}
-      </DropdownMenuItem>
+      <DropdownMenuItem v-if="section" class="touch:min-h-11" @select="emit('act', 'section')"
+        >Toute la section {{ section }}</DropdownMenuItem
+      >
       <DropdownMenuItem v-if="practiced" class="touch:min-h-11" @select="emit('act', 'clear')">Retirer le passage</DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
