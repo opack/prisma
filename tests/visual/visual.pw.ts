@@ -488,7 +488,7 @@ test("app menus au survol", async ({ page }) => {
   await settle(page);
   await expect(page).toHaveScreenshot("app-menus-survol.png");
   await page.keyboard.press("ArrowRight");
-  await expect(opened).toHaveAttribute("aria-label", "Aide");
+  await expect(opened).toHaveAttribute("aria-label", "Outils");
   await page.keyboard.press("Tab");
   await expect(opened).toHaveCount(0);
   await page.getByRole("button", { name: "Partition", exact: true }).click();
