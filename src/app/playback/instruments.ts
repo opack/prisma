@@ -1,9 +1,9 @@
 /**
  * Instruments de l'écoute : le piano échantillonné, et une sélection des sons General MIDI que la
  * bibliothèque smplr sait charger (« Soundfont »), ceux qu'on trouve sur une partition de
- * pianiste : claviers, cordes, vents, voix. Chaque partie du morceau a le sien : celui que la
- * partition écrit après son nom, ou que son nom fait deviner ; on peut en choisir un autre
- * (un réglage du morceau).
+ * pianiste : claviers, cordes, vents, voix. Chaque portée du morceau a le sien : celui que la
+ * partition écrit après le nom de sa partie, ou que ce nom fait deviner ; on peut en choisir un
+ * autre (un réglage du morceau).
  */
 import { guessInstrument, isInstrument } from "../../core/index.ts";
 import type { InstrumentName, Part } from "../../core/index.ts";
@@ -58,12 +58,8 @@ export const boostOf = (id: string) => INSTRUMENTS.find((instrument) => instrume
 /** L'instrument que la partition donne à une partie : celui écrit après son nom, sinon celui que son nom fait deviner. */
 export const scoreInstrument = (part: Part): InstrumentName => part.instrument ?? guessInstrument(part.name);
 
-/** L'instrument de chaque partie : celui choisi pour le morceau, sinon celui de la partition. */
-export function instrumentsOf(parts: Part[], chosen: (string | null)[] = []): InstrumentName[] {
-  return parts.map((part, index) => (isInstrument(chosen[index]) ? (chosen[index] as InstrumentName) : scoreInstrument(part)));
-}
-
-/** L'instrument de chaque portée, d'après celui de sa partie. */
-export function staffInstruments(parts: Part[], instruments: string[]): string[] {
-  return parts.flatMap((part, index) => Array.from({ length: part.staves }, () => instruments[index] ?? PIANO));
+/** L'instrument de chaque portée : celui choisi pour le morceau, sinon celui de sa partie dans la partition. */
+export function instrumentsOf(parts: Part[], chosen: (string | null | undefined)[] = []): InstrumentName[] {
+  const fromScore = parts.flatMap((part) => Array.from({ length: part.staves }, () => scoreInstrument(part)));
+  return fromScore.map((instrument, staff) => (isInstrument(chosen[staff]) ? (chosen[staff] as InstrumentName) : instrument));
 }

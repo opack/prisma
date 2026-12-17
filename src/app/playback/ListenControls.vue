@@ -147,12 +147,15 @@ const setting = computed(() => (bar.value ? "crowded:hidden" : ""));
       :score="score"
       :muted="sound.muted.value"
       :hidden="hiddenStaves.hidden.value"
+      :from-score="sound.fromScore.value"
       :instruments="sound.instruments.value"
       :volumes="sound.volumes.value"
+      :volume="sound.volume.value"
       @muted="sound.setMuted"
       @hidden="hiddenStaves.setHidden"
       @instrument="sound.setInstrument"
       @volume="sound.setVolume"
+      @ensemble-volume="sound.setEnsembleVolume"
     />
     <PracticeMenu :disabled="disabled" />
   </span>

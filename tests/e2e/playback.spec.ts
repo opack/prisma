@@ -73,6 +73,28 @@ test.describe("l'écoute", () => {
     await expect(music).toHaveAttribute("title", /^Musique : 1 portée muette/);
   });
 
+  test("chaque portée a son instrument et son volume ; l'ensemble a le sien", async ({ page }) => {
+    await openApp(page, { source: GYMNOPEDIE, editing: false });
+    await page.getByRole("button", { name: "Parties et instruments" }).click();
+    const panel = page.getByRole("dialog", { name: "Parties et instruments" });
+    const left = panel.getByRole("combobox", { name: /^Instrument : .*main gauche$/i });
+    const right = panel.getByRole("combobox", { name: /^Instrument : .*main droite$/i });
+    // la partie n'est qu'un titre : un instrument et un volume par main, et celui de l'ensemble
+    await expect(panel.getByRole("combobox", { name: /^Instrument/ })).toHaveCount(2);
+    await expect(panel.getByRole("slider", { name: /^Volume/ })).toHaveCount(3);
+    await left.selectOption("cello");
+    await expect(right).toHaveValue("piano");
+    const back = panel.getByRole("button", { name: "Reprendre l'instrument de la partition" });
+    await expect(back).toHaveCount(1);
+    await back.click();
+    await expect(left).toHaveValue("piano");
+    const ensemble = panel.getByRole("slider", { name: "Volume : Ensemble" });
+    await ensemble.fill("-4");
+    await expect(panel.getByText("−4 dB")).toHaveCount(1);
+    await ensemble.dblclick();
+    await expect(panel.getByText("−4 dB")).toHaveCount(0);
+  });
+
   test("l'œil masque une portée sur la partition ; l'œil barré laissé à sa place la remontre", async ({ page }) => {
     await openApp(page, { source: GYMNOPEDIE, editing: false });
     const shown = page.getByRole("button", { name: /^Montrer sur la partition/ });

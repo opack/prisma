@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { instrumentsOf, staffInstruments } from "../../app/playback/instruments.ts";
+import { instrumentsOf } from "../../app/playback/instruments.ts";
 import { guessInstrument, importMusicXml, parsePrisma, writePrisma } from "../index.ts";
 
 describe("instruments", () => {
@@ -27,16 +27,16 @@ describe("instruments", () => {
     for (const [name, instrument] of cases) expect([name, guessInstrument(name)]).toEqual([name, instrument]);
   });
 
-  it("donnent celui choisi pour le morceau, sinon celui de la partition, à chaque portée de la partie", () => {
+  it("donnent à chaque portée celui choisi pour le morceau, sinon celui de sa partie dans la partition", () => {
     const parts = [
       { name: "Flûte", staves: 1 },
       { name: "Piano", staves: 2 },
       { name: "Chœur de droite", staves: 1, instrument: "flute" as const },
     ];
-    expect(instrumentsOf(parts)).toEqual(["flute", "piano", "flute"]);
-    expect(instrumentsOf(parts, [null, "harpsichord", "voice"])).toEqual(["flute", "harpsichord", "voice"]);
-    expect(instrumentsOf(parts, ["inconnu"])).toEqual(["flute", "piano", "flute"]);
-    expect(staffInstruments(parts, ["flute", "harpsichord"])).toEqual(["flute", "harpsichord", "harpsichord", "piano"]);
+    expect(instrumentsOf(parts)).toEqual(["flute", "piano", "piano", "flute"]);
+    // la main gauche au violoncelle, la main droite reste au piano
+    expect(instrumentsOf(parts, [null, null, "cello", "voice"])).toEqual(["flute", "piano", "cello", "voice"]);
+    expect(instrumentsOf(parts, ["inconnu"])).toEqual(["flute", "piano", "piano", "flute"]);
   });
 
   const choir = (parts: string) =>
