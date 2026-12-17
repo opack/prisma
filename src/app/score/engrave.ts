@@ -6,6 +6,7 @@ import {
   ARTICULATION_SIGNS,
   FINGER_MARK,
   firstStaves,
+  partOf,
   staffCount,
   TRILL_MARK,
   chordName,
@@ -23,6 +24,7 @@ import {
   stringCell,
 } from "../../core/index.ts";
 import type { Align, Part, RulerDetail, Score, Shape, System, Voice } from "../../core/index.ts";
+import { hideStaves, maskedStaves } from "./hiddenStaves.ts";
 
 export const PAGE = { w: 210, h: 297, marginX: 15, marginTop: 14, marginBottom: 16 };
 export const CONTENT_W = PAGE.w - 2 * PAGE.marginX;
@@ -298,6 +300,8 @@ export type PlacedSystem = {
  */
 export type StaffPlace = {
   separator?: number;
+  /** Portée masquée : sans hauteur, à l'endroit où elle serait (voir hiddenStaves). */
+  hidden?: boolean;
   /** Sur une corde, au-dessus des cordes : la bande du médiator et de l'écart des bends (sa hauteur : rowsTop - techTop). */
   techTop: number;
   rowsTop: number;
@@ -338,9 +342,16 @@ const voiceH = (voice: Voice) =>
  * Disposition verticale d'un système dont le haut est à y : au-dessus de la règle, les bandes
  * de textes, de structure (débuts de section, points d'orgue, « 3× ») et d'accords ; puis
  * chaque portée. Deux portées d'une partie sont séparées par un trait épais, deux
- * parties par un espace ; la pédale d'une partie passe sous sa dernière portée.
+ * parties par un espace ; la pédale d'une partie passe sous sa dernière portée. Une portée
+ * masquée (masked) ne prend aucune place, ni ses séparations ; une partie toute masquée disparaît.
  */
-export function geometry(system: System, chords: ChordStyle, y: number, rowH: number = METRICS.rowH) {
+export function geometry(
+  system: System,
+  chords: ChordStyle,
+  y: number,
+  rowH: number = METRICS.rowH,
+  masked: ReadonlySet<number> = new Set(),
+) {
   const textBand = system.marks.some((mark) => mark.kind === "text") ? METRICS.markH : 0;
   const structBand = system.marks.some((mark) => mark.kind === "times" || mark.kind === "marker" || mark.kind === "fermata")
     ? METRICS.markH
@@ -349,13 +360,32 @@ export function geometry(system: System, chords: ChordStyle, y: number, rowH: nu
   const rulerTop = y + textBand + structBand + chordBand;
   const firsts = firstStaves(system.parts);
   let cur = rulerTop + METRICS.rulerH;
+  // la partie de la dernière portée montrée au-dessus : un espace avant une autre partie, un trait épais dans la même
+  let above: number | undefined;
   const staves: StaffPlace[] = system.staves.map((systemStaff, staffIndex) => {
+    if (masked.has(staffIndex))
+      return {
+        hidden: true,
+        techTop: cur,
+        rowsTop: cur,
+        slurTop: cur,
+        lyricTop: cur,
+        voiceTop: cur,
+        pedalTop: cur,
+        bottom: cur,
+        slurBand: 0,
+        lyricBand: 0,
+        voiceBand: 0,
+        pedalBand: 0,
+      };
+    const part = partOf(system.parts, staffIndex);
     let separator: number | undefined;
-    if (staffIndex > 0 && firsts.includes(staffIndex)) cur += METRICS.partGap;
-    else if (staffIndex > 0) {
+    if (above !== undefined && above !== part) cur += METRICS.partGap;
+    else if (above !== undefined) {
       separator = cur + METRICS.staffGap;
       cur = separator + METRICS.staffGap;
     }
+    above = part;
     // sur une corde, sous les liaisons, la lettre du legato (H, P)
     const legato =
       systemStaff.voice.slurs.length && systemStaff.rows.some((systemRow) => systemRow.string !== undefined) ? METRICS.legatoH : 0;
@@ -390,22 +420,24 @@ export function geometry(system: System, chords: ChordStyle, y: number, rowH: nu
       pedalBand,
     };
   });
-  const parts = system.parts.map((part, index) => {
-    const first = firsts[index],
-      last = first + part.staves - 1;
-    return {
-      top: index === 0 ? rulerTop : staves[first].rowsTop,
-      bottom: staves[last].bottom,
-      first,
-      last,
-      ...(part.name ? { name: part.name } : {}),
-    };
+  // chaque partie, de sa première à sa dernière portée montrée ; la première partie montrée commence à la règle
+  const parts = system.parts.flatMap((part, index) => {
+    const shown = Array.from({ length: part.staves }, (_, staff) => firsts[index] + staff).filter((staff) => !masked.has(staff));
+    if (!shown.length) return [];
+    const first = shown[0],
+      last = shown[shown.length - 1];
+    return [{ top: staves[first].rowsTop, bottom: staves[last].bottom, first, last, ...(part.name ? { name: part.name } : {}) }];
   });
+  if (parts.length) parts[0].top = rulerTop;
   return { textBand, structBand, chordBand, rulerTop, staves, parts, height: cur - y + 1, rowH };
 }
 
-export const systemHeight = (system: System, chords: ChordStyle = "both", rowH: number = METRICS.rowH) =>
-  geometry(system, chords, 0, rowH).height;
+export const systemHeight = (
+  system: System,
+  chords: ChordStyle = "both",
+  rowH: number = METRICS.rowH,
+  masked: ReadonlySet<number> = new Set(),
+) => geometry(system, chords, 0, rowH, masked).height;
 
 /** Largeur d'une barre de mesure, selon ses signes de reprise (identique au calcul du moteur). */
 const barSepWidth = (column: Extract<System["columns"][number], { kind: "barSep" }>) =>
@@ -422,7 +454,8 @@ const barSepWidth = (column: Extract<System["columns"][number], { kind: "barSep"
 /**
  * prevStretch : étirement de la ligne précédente de la même section, s'il y en a une. La
  * dernière ligne d'une section (ou du morceau) le reprend, sans dépasser la largeur : ses
- * cases ont la même taille que celles du dessus, et une ligne courte reste courte.
+ * cases ont la même taille que celles du dessus, et une ligne courte reste courte. Les portées
+ * masquées comptent dans la largeur, comme si elles étaient là, mais ne sont pas dessinées.
  */
 function place(
   sys: System,
@@ -434,6 +467,7 @@ function place(
   prevStretch?: number,
   reminders = true,
   rowH: number = METRICS.rowH,
+  masked: ReadonlySet<number> = new Set(),
 ): PlacedSystem {
   const chordAt = new Map(sys.chords.map((chord) => [chord.anchor, chordW(chord.text, chords, names)]));
   const anchorOf = (ci: number) => sys.anchors.indexOf(ci);
@@ -461,7 +495,8 @@ function place(
     ws.push(width);
     x += width;
   }
-  return { sys, stretch, y, xs, ws, ...geometry(sys, chords, 0, rowH) };
+  const shown = hideStaves(sys, masked);
+  return { sys: shown, stretch, y, xs, ws, ...geometry(shown, chords, 0, rowH, masked) };
 }
 
 /**
@@ -510,7 +545,8 @@ export function chordChart(score: Score, names: ChordNames, top: number) {
  * accords ; align : notes alignées, une note rejouée gardant sa ligne, ordonnées ou fixes (voir layout) ; reminders : rappel, en début
  * de système, de la note tenue depuis le système précédent ; inlineSections : une nouvelle section
  * suit sur la même ligne, séparée par un blanc, au lieu de commencer une ligne ; detail : règle
- * détaillée, chaque temps découpé jusqu'à ce niveau même sans attaque (voir beatGrids).
+ * détaillée, chaque temps découpé jusqu'à ce niveau même sans attaque (voir beatGrids) ; hidden :
+ * les portées masquées (voir hiddenStaves).
  */
 export function engrave(
   score: Score,
@@ -525,10 +561,12 @@ export function engrave(
     inlineSections = false,
     detail = "written" as RulerDetail,
     qrModules = undefined as number | undefined,
+    hidden = [] as readonly number[],
   } = {},
 ): Page[] {
   const cellW = narrow ? METRICS.narrowCell : METRICS.cell;
   const { rowH, systemGap, sectionGap } = HEIGHTS[height];
+  const masked = maskedStaves(hidden, staffCount(score.parts));
   const systems = layout(score, {
     width: CONTENT_W,
     prefix: METRICS.prefix,
@@ -573,7 +611,7 @@ export function engrave(
   const bottom = PAGE.h - PAGE.marginBottom;
   let lastStretch: number | undefined;
   systems.forEach((sys, index) => {
-    const sysH = systemHeight(sys, chords, rowH);
+    const sysH = systemHeight(hideStaves(sys, masked), chords, rowH, masked);
     if (sys.section && page.systems.length) y += sectionGap;
     if (y + sysH > bottom && page.systems.length) {
       pages.push(page);
@@ -582,7 +620,7 @@ export function engrave(
     }
     // la ligne précédente, si elle est de la même section
     const prev = index > 0 && !sys.section && !systems[index - 1].endsSection ? lastStretch : undefined;
-    const placed = place(sys, index === systems.length - 1, y, cellW, chords, chordNames, prev, reminders, rowH);
+    const placed = place(sys, index === systems.length - 1, y, cellW, chords, chordNames, prev, reminders, rowH, masked);
     lastStretch = placed.stretch;
     page.systems.push(placed);
     y += sysH + systemGap;

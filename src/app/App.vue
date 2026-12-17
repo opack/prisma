@@ -23,6 +23,7 @@ import { settingsName } from "./options/piece.ts";
 import { DEFAULT_BPM } from "./playback/player.ts";
 import { follow } from "./score/follow.ts";
 import { engraveOptions, engravePages } from "./score/render.ts";
+import { useHiddenStaves } from "./score/useHiddenStaves.ts";
 import AboutDialog from "./about/AboutDialog.vue";
 import { useAbout } from "./about/useAbout.ts";
 import ConvertDialog from "./editor/ConvertDialog.vue";
@@ -138,7 +139,10 @@ const awake = useKeepAwake(notify);
 const score = computed(() => doc.engraved.value.score);
 // le QR code en fin de partition : sa place suit sa densité (son nombre de modules), pas son contenu
 const qrModules = computed(() => (options.value.qrCode ? (qrSharing.code.value?.size ?? undefined) : undefined));
-const pages = computed(() => (score.value ? engravePages(score.value, engraveOptions(options.value), qrModules.value) : []));
+const hiddenStaves = useHiddenStaves();
+const pages = computed(() =>
+  score.value ? engravePages(score.value, engraveOptions(options.value), qrModules.value, hiddenStaves.hidden.value) : [],
+);
 const errors = useErrors(
   computed(() => doc.engraved.value.problem),
   editor,

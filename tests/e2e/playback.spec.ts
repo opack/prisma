@@ -1,7 +1,7 @@
 /** L'écoute : le tempo, le métronome, les parties jouées, la piste de lecture et la partition qui la suit, le passage de travail. */
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { CLAIR_SECTIONS, openApp } from "../support/app.ts";
+import { CLAIR_SECTIONS, GYMNOPEDIE, openApp } from "../support/app.ts";
 
 const track = (page: Page) => page.getByRole("slider", { name: "Position dans le morceau" });
 const scorePane = (page: Page) => page.locator("section[data-fit]");
@@ -57,14 +57,39 @@ test.describe("l'écoute", () => {
     const music = page.getByRole("button", { name: "Musique", exact: true });
     await expect(music).toHaveAttribute("title", "Musique : toutes les portées jouées");
     await page.getByRole("button", { name: "Parties et instruments" }).click();
-    const staves = page.getByRole("dialog", { name: "Parties et instruments" }).getByRole("checkbox");
-    await staves.first().uncheck();
+    const panel = page.getByRole("dialog", { name: "Parties et instruments" });
+    // la partie basculée d'un coup : toutes ses portées muettes, puis toutes rendues
+    await panel.getByRole("button", { name: "Rendre muette : Partie" }).click();
+    await expect(panel.getByRole("button", { name: /^Entendre/ })).toHaveCount(3);
+    await panel.getByRole("button", { name: "Entendre : Partie" }).click();
+    await expect(panel.getByRole("button", { name: /^Entendre/ })).toHaveCount(0);
+    await panel.getByRole("button", { name: "Rendre muette : Main droite" }).click();
+    await expect(panel.getByRole("button", { name: /^Entendre/ })).toHaveCount(1);
     await expect(music).toHaveAttribute("title", /^Musique : 1 portée muette sur \d+$/);
     await page.keyboard.press("Escape");
     await music.click();
     await expect(music).toHaveAttribute("title", "Musique : coupée (le métronome seul)");
     await music.click();
     await expect(music).toHaveAttribute("title", /^Musique : 1 portée muette/);
+  });
+
+  test("l'œil masque une portée sur la partition ; l'œil barré laissé à sa place la remontre", async ({ page }) => {
+    await openApp(page, { source: GYMNOPEDIE, editing: false });
+    const shown = page.getByRole("button", { name: /^Montrer sur la partition/ });
+    await expect(shown).toHaveCount(0);
+    await page.getByRole("button", { name: "Parties et instruments" }).click();
+    const panel = page.getByRole("dialog", { name: "Parties et instruments" });
+    const hide = panel.getByRole("button", { name: /^Masquer sur la partition/ });
+    // la partie, puis ses deux portées
+    await expect(hide).toHaveCount(3);
+    await hide.last().click();
+    // la dernière portée montrée ne se masque pas, ni sa partie
+    for (const button of await hide.all()) await expect(button).toBeDisabled();
+    await page.keyboard.press("Escape");
+    // un œil barré par système, à la place de la portée masquée
+    await expect(shown.first()).toBeVisible();
+    await shown.first().click();
+    await expect(shown).toHaveCount(0);
   });
 
   test("un clic sur la piste place la lecture sur une mesure, et dit le temps où elle tombe", async ({ page }) => {

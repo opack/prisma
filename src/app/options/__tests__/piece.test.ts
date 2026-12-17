@@ -11,7 +11,12 @@ describe("réglages d'un morceau", () => {
   });
 
   it("se relisent tels qu'écrits", () => {
-    const settings = { tempo: 72, muted: [1], options: { width: "narrow" as const, height: "reduced" as const, fingerings: false } };
+    const settings = {
+      tempo: 72,
+      muted: [1],
+      hidden: [0],
+      options: { width: "narrow" as const, height: "reduced" as const, fingerings: false },
+    };
     expect(parseSettings(writeSettings(settings))).toEqual(settings);
     expect(JSON.parse(writeSettings(settings))).toEqual({ format: 2, ...settings });
   });
@@ -26,10 +31,11 @@ describe("réglages d'un morceau", () => {
       format: 2,
       tempo: 999,
       muted: [2, -1, "x", 2, 0],
+      hidden: [1, 1, 1.5],
       options: { width: "énorme", sections: "inline", octaveStyle: "sign", metronome: true, inconnue: 1 },
     });
     // tempo hors limites, portée négative, valeur inconnue, option qui n'est pas du rendu : écartés
-    expect(parseSettings(text)).toEqual({ muted: [0, 2], options: { sections: "inline", octaveStyle: "sign" } });
+    expect(parseSettings(text)).toEqual({ muted: [0, 2], hidden: [1], options: { sections: "inline", octaveStyle: "sign" } });
   });
 
   it("gardent le volume de chaque partie, borné ; tous à 0, rien à retenir", () => {

@@ -16,6 +16,7 @@ import { FONT, GREY, INK } from "./drawing.ts";
 import OrderLine from "./OrderLine.vue";
 import PageHeader from "./PageHeader.vue";
 import QrCard from "./QrCard.vue";
+import HiddenStaves from "./HiddenStaves.vue";
 import PracticeVeil from "./PracticeVeil.vue";
 import PlayCursor from "./PlayCursor.vue";
 import SeekAreas from "./SeekAreas.vue";
@@ -72,6 +73,7 @@ const { still = false } = defineProps<{
       <SeekAreas :systems="page.systems" />
       <PracticeVeil :systems="page.systems" />
       <TextMarks :systems="page.systems" />
+      <HiddenStaves :systems="page.systems" />
       <PlayCursor :page="page" :look-ahead="options.lookAhead" />
     </g>
   </svg>

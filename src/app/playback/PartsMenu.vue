@@ -2,8 +2,8 @@
 /**
  * Les portées jouées : un bouton qui coupe ou rend la musique d'un clic (le métronome seul reste),
  * et sa flèche, qui ouvre la liste des parties, chacune avec son instrument et son volume, et de
- * leurs portées, chacune à cocher pour l'entendre ou la rendre muette (pour la jouer soi-même). La
- * musique rendue retrouve les portées choisies avant.
+ * leurs portées, chacune à entendre ou rendre muette (son haut-parleur, pour la jouer soi-même), et à
+ * montrer ou masquer sur la partition (son œil). La musique rendue retrouve les portées choisies avant.
  */
 import { computed, watch } from "vue";
 import type { Score } from "../../core/index.ts";
@@ -12,16 +12,17 @@ import { INSTRUMENTS, PIANO, instrumentLabel, scoreInstrument } from "./instrume
 import { staffNames } from "./staves.ts";
 import { Button } from "../ui/button";
 import { ButtonGroup } from "../ui/button-group";
-import PopoverCheck from "../ui/popover/PopoverCheck.vue";
-import PopoverHint from "../ui/popover/PopoverHint.vue";
 import PopoverPanel from "../ui/popover/PopoverPanel.vue";
-import { ChevronDown } from "@lucide/vue";
+import { ChevronDown, Volume1, Volume2, VolumeX } from "@lucide/vue";
 import PlayIcon from "./PlayIcon.vue";
+import StaffToggles from "./StaffToggles.vue";
 
-const { score, muted, instruments, volumes } = defineProps<{
+const { score, muted, hidden, instruments, volumes } = defineProps<{
   score?: Score;
   /** Les portées muettes (leurs numéros) : on les joue soi-même pendant que l'app joue les autres. */
   muted: number[];
+  /** Les portées masquées sur la partition (leurs numéros), pour lire seulement les autres. */
+  hidden: number[];
   /** L'instrument de chaque partie. */
   instruments: string[];
   /** Le volume de chaque partie, en décibels (0 tel quel). */
@@ -29,12 +30,10 @@ const { score, muted, instruments, volumes } = defineProps<{
 }>();
 const emit = defineEmits<{
   muted: [staves: number[]];
+  hidden: [staves: number[]];
   instrument: [part: number, instrument: string];
   volume: [part: number, decibels: number];
 }>();
-
-/** Une ligne de la liste des parties : la partie (ou sa portée), son instrument, son volume. */
-const ROW = "flex items-center justify-between gap-2.5";
 
 const names = computed(() => (score ? staffNames(score.parts) : []));
 // les portées de chaque partie, nommées sans le nom de la partie quand il les précède
@@ -71,11 +70,48 @@ watch(
   { immediate: true },
 );
 const music = () => emit("muted", silent.value ? before : all.value);
-const toggle = (staff: number) =>
-  emit(
-    "muted",
-    muted.includes(staff) ? muted.filter((other) => other !== staff) : [...muted, staff].sort((first, second) => first - second),
-  );
+/** La liste des portées, avec ou sans celle-ci. */
+const toggled = (staves: number[], staff: number) =>
+  staves.includes(staff) ? staves.filter((other) => other !== staff) : [...staves, staff].sort((first, second) => first - second);
+const toggle = (staff: number) => emit("muted", toggled(muted, staff));
+const toggleShown = (staff: number) => emit("hidden", toggled(hidden, staff));
+/** La dernière portée montrée ne se masque pas : il reste toujours quelque chose à lire. */
+// (une portée masquée que la partition n'a plus, dans des réglages anciens, ne compte pas)
+const lastShown = (staff: number) =>
+  !hidden.includes(staff) && hidden.filter((other) => other < names.value.length).length >= names.value.length - 1;
+/** Ce que les bascules d'une portée montrent. */
+const toggles = ({ staff, label }: { staff: number; label: string }) => ({
+  label,
+  hidden: hidden.includes(staff),
+  muted: muted.includes(staff),
+  lastShown: lastShown(staff),
+});
+/** Les numéros des portées d'une partie. */
+const stavesOf = (staves: { staff: number }[]) => staves.map(({ staff }) => staff);
+/**
+ * Une partie basculée d'un coup : toutes ses portées rendues si toutes y étaient (masquées, muettes),
+ * sinon toutes ajoutées.
+ */
+function switched(list: number[], staves: { staff: number }[]): number[] {
+  const own = stavesOf(staves);
+  return own.every((staff) => list.includes(staff))
+    ? list.filter((staff) => !own.includes(staff))
+    : [...new Set([...list, ...own])].sort((first, second) => first - second);
+}
+/** Ce que les bascules d'une partie montrent : masquée si toutes ses portées le sont, muette de même, ou « à moitié ». */
+function partToggles({ name, staves }: { name?: string; staves: { staff: number }[] }) {
+  const own = stavesOf(staves);
+  const allMuted = own.every((staff) => muted.includes(staff));
+  const allHidden = own.every((staff) => hidden.includes(staff));
+  // les autres portées montrées : sans elles, la partie ne se masque pas
+  const othersShown = names.value.some((_, staff) => !own.includes(staff) && !hidden.includes(staff));
+  return {
+    label: name || "Partie",
+    hidden: allHidden,
+    muted: allMuted || (own.some((staff) => muted.includes(staff)) ? ("some" as const) : false),
+    lastShown: !allHidden && !othersShown,
+  };
+}
 const decibelsText = (decibels: number) => `${decibels > 0 ? `+${decibels}` : decibels < 0 ? `−${-decibels}` : "0"} dB`;
 const suffix = (name?: string) => (name ? ` : ${name}` : "");
 </script>
@@ -91,23 +127,44 @@ const suffix = (name?: string) => (name ? ` : ${name}` : "");
           :variant="silent ? 'outline' : 'default'"
           size="icon"
           :disabled="!names.length"
-          title="Portées jouées et instruments des parties"
+          title="Portées jouées ou masquées, et instruments des parties"
           aria-label="Parties et instruments"
         >
           <ChevronDown />
         </Button>
       </template>
-      <div v-for="(group, index) in groups" :key="index" :class="group.staves.length === 1 ? ROW : 'grid gap-1'">
-        <div :class="group.staves.length === 1 ? 'contents' : ROW">
-          <!-- une partie d'une portée : une seule ligne ; sinon son nom et son instrument, puis ses portées -->
-          <PopoverCheck
+      <!-- une grille : l'œil, le haut-parleur, le nom, l'instrument, le volume, alignés d'une ligne à l'autre -->
+      <div class="grid grid-cols-[repeat(5,auto)] items-center gap-x-1.5 gap-y-0.5">
+        <!-- l'ensemble : son haut-parleur est le bouton de la musique -->
+        <span />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          :title="title"
+          :aria-label="silent ? 'Rendre la musique' : 'Couper toute la musique'"
+          @click="music"
+        >
+          <VolumeX v-if="silent" />
+          <Volume1 v-else-if="muted.length" />
+          <Volume2 v-else />
+        </Button>
+        <span class="ml-1 font-semibold">Ensemble</span>
+        <span class="col-span-2" />
+        <template v-for="(group, index) in groups" :key="index">
+          <!-- une partie d'une portée : une seule ligne ; sinon son nom, son instrument et son volume, puis ses portées -->
+          <StaffToggles
             v-if="group.staves.length === 1"
-            :model-value="!muted.includes(group.staves[0].staff)"
-            @update:model-value="toggle(group.staves[0].staff)"
-          >
-            {{ group.staves[0].label }}
-          </PopoverCheck>
-          <span v-else class="font-semibold">{{ group.name || "Partie" }}</span>
+            v-bind="toggles(group.staves[0])"
+            @shown="toggleShown(group.staves[0].staff)"
+            @heard="toggle(group.staves[0].staff)"
+          />
+          <StaffToggles
+            v-else
+            part
+            v-bind="partToggles(group)"
+            @shown="emit('hidden', switched(hidden, group.staves))"
+            @heard="emit('muted', switched(muted, group.staves))"
+          />
           <span class="inline-flex items-center gap-1">
             <select
               class="max-w-[11em] px-1 py-0.5 bg-white border border-line rounded"
@@ -151,27 +208,14 @@ const suffix = (name?: string) => (name ? ` : ${name}` : "");
             />
             <output class="min-w-[3.6em] text-right tabular-nums">{{ decibelsText(group.decibels) }}</output>
           </label>
-        </div>
-        <template v-if="group.staves.length > 1">
-          <PopoverCheck
-            v-for="staff in group.staves"
-            :key="staff.staff"
-            class="pl-3.5"
-            :model-value="!muted.includes(staff.staff)"
-            @update:model-value="toggle(staff.staff)"
-          >
-            {{ staff.label }}
-          </PopoverCheck>
+          <template v-if="group.staves.length > 1">
+            <template v-for="staff in group.staves" :key="staff.staff">
+              <StaffToggles v-bind="toggles(staff)" @shown="toggleShown(staff.staff)" @heard="toggle(staff.staff)" />
+              <span class="col-span-2" />
+            </template>
+          </template>
         </template>
       </div>
-      <ButtonGroup class="mt-1 justify-self-start">
-        <Button variant="outline" size="sm" :disabled="!muted.length" @click="emit('muted', [])">Toutes</Button>
-        <Button variant="outline" size="sm" :disabled="silent" @click="emit('muted', all)">Aucune</Button>
-      </ButtonGroup>
-      <PopoverHint>
-        Une portée muette n'est pas jouée : à vous de la jouer, avec le métronome au besoin. L'instrument d'une partie est celui que la
-        partition écrit après son nom, ou que son nom fait deviner ; un autre choix, comme le volume, vaut pour ce morceau.
-      </PopoverHint>
     </PopoverPanel>
   </ButtonGroup>
 </template>

@@ -39,8 +39,11 @@ export const engraveOptions = (renderOptions: RenderOptions): EngraveOptions => 
   rulerDetail: renderOptions.rulerDetail,
 });
 
-/** qrModules : le côté, en modules, du QR code à mettre en fin de partition (l'option « QR code »), s'il y en a un. */
-export function engravePages(score: Score, options: EngraveOptions, qrModules?: number): Page[] {
+/**
+ * qrModules : le côté, en modules, du QR code à mettre en fin de partition (l'option « QR code »), s'il y en a un ;
+ * hidden : les portées masquées du morceau.
+ */
+export function engravePages(score: Score, options: EngraveOptions, qrModules?: number, hidden: readonly number[] = []): Page[] {
   // doigtés masqués : retirés avant la gravure, pour que les cases reprennent leur largeur
   const plain = options.fingerings ? score : { ...score, notes: score.notes.map(({ finger: _, ...note }) => note) };
   // « Ped. simile » : les pédales qu'il demande, gravées comme les autres ou atténuées, ou la mention seule
@@ -55,6 +58,7 @@ export function engravePages(score: Score, options: EngraveOptions, qrModules?: 
     inlineSections: options.sections === "inline",
     detail: options.rulerDetail,
     qrModules,
+    hidden,
   });
 }
 
