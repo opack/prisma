@@ -1,5 +1,5 @@
 /**
- * Réglages d'un morceau : ce qu'on choisit pour lui seul (le tempo, les portées muettes, les
+ * Réglages d'un morceau : ce qu'on choisit pour lui seul (le tempo, les portées muettes ou masquées, les
  * options de son rendu), rangés dans un fichier à côté de lui, du même nom suivi de .json
  * (« gymnopedie.prisma.json »). La partition reste propre : on peut la diffuser sans ses choix
  * personnels. Une option du rendu définie pour le morceau y est écrite telle quelle, même égale
@@ -46,6 +46,8 @@ export type PieceSettings = {
   tempo?: number;
   /** Les portées muettes (leurs numéros), qu'on joue soi-même. */
   muted?: number[];
+  /** Les portées masquées (leurs numéros), qu'on ne lit pas pour travailler les autres. */
+  hidden?: number[];
   /** L'instrument choisi pour chaque partie, dans l'ordre ; null : celui que son nom fait deviner. */
   instruments?: (string | null)[];
   /** Le volume de chaque partie à l'écoute, dans l'ordre : en décibels, 0 tel quel. */
@@ -70,6 +72,7 @@ export const settingsName = (pieceName: string) => `${pieceName}.json`;
 export const isEmpty = (pieceSettings: PieceSettings) =>
   pieceSettings.tempo === undefined &&
   !pieceSettings.muted?.length &&
+  !pieceSettings.hidden?.length &&
   !pieceSettings.instruments?.some((text) => text !== null) &&
   !pieceSettings.volumes?.some((volume) => volume !== 0) &&
   !Object.keys(pieceSettings.options ?? {}).length;
@@ -84,10 +87,10 @@ export function parseSettings(text: string): PieceSettings {
   if (raw.format !== FORMAT && raw.format !== FIRST_FORMAT) throw new Error(`version ${raw.format ?? "?"} des réglages, attendu ${FORMAT}`);
   const out: PieceSettings = {};
   if (Number.isInteger(raw.tempo) && raw.tempo >= MIN_TEMPO && raw.tempo <= MAX_TEMPO) out.tempo = raw.tempo;
-  if (Array.isArray(raw.muted)) {
-    const muted = raw.muted.filter((staff: unknown) => Number.isInteger(staff) && (staff as number) >= 0);
-    if (muted.length) out.muted = [...new Set<number>(muted)].sort((first, second) => first - second);
-  }
+  const muted = staves(raw.muted);
+  if (muted.length) out.muted = muted;
+  const hidden = staves(raw.hidden);
+  if (hidden.length) out.hidden = hidden;
   if (Array.isArray(raw.instruments)) {
     const instruments = raw.instruments.map((instrument: unknown) => (isInstrument(instrument) ? instrument : null));
     if (instruments.some((instrument: string | null) => instrument !== null)) out.instruments = instruments;
@@ -101,6 +104,13 @@ export function parseSettings(text: string): PieceSettings {
   const options = parseOptions(raw.format === FIRST_FORMAT ? renamedOptions(raw.options) : raw.options);
   if (Object.keys(options).length) out.options = options;
   return out;
+}
+
+/** Des numéros de portées, lus : sans doublon, dans l'ordre, ce qui n'en est pas laissé de côté. */
+function staves(raw: unknown): number[] {
+  if (!Array.isArray(raw)) return [];
+  const valid = raw.filter((staff: unknown) => Number.isInteger(staff) && (staff as number) >= 0);
+  return [...new Set<number>(valid)].sort((first, second) => first - second);
 }
 
 /**
@@ -135,6 +145,7 @@ export function writeSettings(settings: PieceSettings): string {
   const out: Record<string, unknown> = { format: FORMAT };
   if (settings.tempo !== undefined) out.tempo = settings.tempo;
   if (settings.muted?.length) out.muted = settings.muted;
+  if (settings.hidden?.length) out.hidden = settings.hidden;
   if (settings.instruments?.some((text) => text !== null)) out.instruments = settings.instruments;
   if (settings.volumes?.some((volume) => volume !== 0)) out.volumes = settings.volumes;
   if (settings.options && Object.keys(settings.options).length) out.options = settings.options;

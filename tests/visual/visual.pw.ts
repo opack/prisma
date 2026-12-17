@@ -420,6 +420,20 @@ test("app parties jouées", async ({ page }) => {
   await expect(page).toHaveScreenshot("app-parties.png");
 });
 
+// la main gauche masquée : les systèmes repliés, la pédale gardée, un œil barré dans la marge
+test("app portée masquée", async ({ page }) => {
+  await openApp(page, { source: GYMNOPEDIE, editing: false });
+  await page.getByRole("button", { name: "Parties et instruments" }).click();
+  await page
+    .getByRole("dialog", { name: "Parties et instruments" })
+    .getByRole("button", { name: /^Masquer sur la partition/ })
+    .last()
+    .click();
+  await page.keyboard.press("Escape");
+  await settle(page);
+  await expect(page).toHaveScreenshot("app-portee-masquee.png");
+});
+
 // le passage de travail, sur deux systèmes : la partition voilée autour, la piste et ses poignées ; ses réglages
 test("app passage", async ({ page }) => {
   await openApp(page, { source: GYMNOPEDIE, editing: false, view: { progress: true } });

@@ -20,6 +20,7 @@ import PracticeMenu from "./PracticeMenu.vue";
 import { useFollowing, usePlayer } from "./state.ts";
 import TempoControl from "./TempoControl.vue";
 import type { usePieceSound } from "./usePieceSound.ts";
+import { useHiddenStaves } from "../score/useHiddenStaves.ts";
 
 const { score, place, sound } = defineProps<{
   score?: Score;
@@ -34,6 +35,7 @@ const LABELS = { idle: "Écouter", loading: "Chargement du piano… (cliquer pou
 const settings = useSettings();
 const playerState = usePlayer();
 const following = useFollowing();
+const hiddenStaves = useHiddenStaves();
 
 const entry = computed(() => playerState.value.entry ?? 0);
 const written = computed(() => score?.meta.bpm ?? DEFAULT_BPM);
@@ -144,9 +146,11 @@ const setting = computed(() => (bar.value ? "crowded:hidden" : ""));
     <PartsMenu
       :score="score"
       :muted="sound.muted.value"
+      :hidden="hiddenStaves.hidden.value"
       :instruments="sound.instruments.value"
       :volumes="sound.volumes.value"
       @muted="sound.setMuted"
+      @hidden="hiddenStaves.setHidden"
       @instrument="sound.setInstrument"
       @volume="sound.setVolume"
     />

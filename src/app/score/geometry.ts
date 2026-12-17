@@ -87,8 +87,8 @@ export function barsIn(placed: PlacedSystem): number[][] {
   return bars.filter((bar) => bar.length);
 }
 
-/** Hauteur d'un système sur la page, de sa règle au bas de sa dernière portée : celle du curseur. */
+/** Hauteur d'un système sur la page, de sa règle au bas de sa dernière portée montrée : celle du curseur. */
 export function systemBand(placed: PlacedSystem) {
-  const last = placed.staves[placed.staves.length - 1];
+  const last = placed.staves.findLast((staffPlace) => !staffPlace.hidden) ?? placed.staves[placed.staves.length - 1];
   return { top: placed.y + placed.rulerTop, bottom: placed.y + last.voiceTop + last.voiceBand };
 }

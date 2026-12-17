@@ -2,6 +2,10 @@
 
 Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en haut.
 
+## 0.17.0 — 17 décembre 2026
+
+- Vous pouvez masquer une portée sur la partition, la main gauche par exemple, pour ne lire que la main droite : un œil à côté de chaque portée, dans le menu Parties et instruments. Les systèmes se resserrent en hauteur mais gardent leurs mesures, la pédale reste affichée, et un œil barré dans la marge remontre la portée d'un clic. Masquer ne coupe pas le son : la portée reste jouée tant qu'elle est cochée.
+
 ## 0.16.0 — 17 décembre 2026
 
 - Les crochets du passage se glissent directement sur la partition, à la souris ou au doigt, saisis par leur trait : le début se cale sur un début de mesure, la fin sur une fin, d'un système ou d'une page à l'autre. La piste de lecture suit le glissé.

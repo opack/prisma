@@ -10,10 +10,12 @@ import type { RenderOptions } from "../options/options.ts";
 import { PAGE } from "./engrave.ts";
 import type { Page, PlacedSystem } from "./engrave.ts";
 import { barsIn, columnAt } from "./geometry.ts";
+import { HIDDEN_MARK } from "./hiddenStaves.ts";
 import { player } from "../playback/player.ts";
 import { usePlayer } from "../playback/state.ts";
 import CursorRect from "./CursorRect.vue";
 import { FONT } from "./drawing.ts";
+import HiddenStaves from "./HiddenStaves.vue";
 import OrderLine from "./OrderLine.vue";
 import SeekAreas from "./SeekAreas.vue";
 import PracticeVeil from "./PracticeVeil.vue";
@@ -68,7 +70,9 @@ const frame = computed(() => {
   if (!first) return null;
   const named = first.parts.filter((part) => part.name).map((part) => [...part.name!].length * 1.45 + 2.6);
   const braced = first.parts.some((part) => part.last > part.first) ? 1.8 : 0;
-  const x0 = PAGE.marginX - pad - Math.max(braced, ...named);
+  // l'œil barré des portées masquées, dans la marge
+  const masked = systems.value.some((placed) => placed.staves.some((staffPlace) => staffPlace.hidden)) ? HIDDEN_MARK.margin : 0;
+  const x0 = PAGE.marginX - pad - Math.max(braced, masked, ...named);
   const x1 = Math.max(...systems.value.map((placed) => placed.xs[placed.xs.length - 1] + placed.ws[placed.ws.length - 1])) + pad;
   const height = Math.max(...systems.value.map((placed) => placed.height)) + 2 * pad;
   return { x0, width: x1 - x0, height, pad };
@@ -113,6 +117,7 @@ const role = (index: number) =>
         <SeekAreas :systems="[systems[index]]" />
         <PracticeVeil :systems="[systems[index]]" />
         <TextMarks :systems="[systems[index]]" />
+        <HiddenStaves :systems="[systems[index]]" />
         <CursorRect v-if="index === playing" :system="systems[index]" :column="column" />
       </svg>
     </div>

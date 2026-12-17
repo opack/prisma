@@ -1,6 +1,6 @@
 /**
  * Les réglages : les options de tous les morceaux (générales), et ceux du morceau en cours (son tempo,
- * ses portées muettes, ses instruments, ses volumes, les options de mise en page choisies pour lui
+ * ses portées muettes ou masquées, ses instruments, ses volumes, les options de mise en page choisies pour lui
  * seul). Ceux du morceau s'enregistrent à côté de lui quand on connaît son dossier (un morceau de la
  * bibliothèque) : useSettingsAutosave ; sinon ils durent le temps qu'on le garde ouvert. Les options
  * en vigueur : celles du morceau, à défaut les générales. Un store Pinia : l'écoute, la partition et

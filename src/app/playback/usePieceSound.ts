@@ -2,8 +2,8 @@
  * L'écoute du morceau gravé : le morceau chargé dans le lecteur (arrêté quand on regrave), et ses
  * réglages, propres au morceau : les portées muettes, l'instrument de chaque partie (deviné d'après
  * son nom, ou choisi), son volume, et le métronome des options. Un nouveau tempo écrit dans la
- * partition reprend la main sur le tempo choisi ; de nouvelles parties effacent les portées muettes,
- * les instruments et les volumes choisis.
+ * partition reprend la main sur le tempo choisi ; de nouvelles parties effacent les portées muettes
+ * ou masquées, les instruments et les volumes choisis.
  */
 import { computed, watch, watchEffect } from "vue";
 import type { Ref } from "vue";
@@ -48,8 +48,8 @@ export function usePieceSound(score: Ref<Score | undefined>) {
     seen = { pieceId, partsKey: key, written: bpm };
     if (before.pieceId !== pieceId) return; // un autre morceau : ses réglages viennent d'être lus
     const { piece } = settings;
-    if (before.partsKey !== key && (piece.muted || piece.instruments || piece.volumes))
-      settings.updatePiece({ muted: undefined, instruments: undefined, volumes: undefined });
+    if (before.partsKey !== key && (piece.muted || piece.hidden || piece.instruments || piece.volumes))
+      settings.updatePiece({ muted: undefined, hidden: undefined, instruments: undefined, volumes: undefined });
     if (before.written !== bpm && piece.tempo !== undefined) settings.updatePiece({ tempo: undefined });
   });
 
