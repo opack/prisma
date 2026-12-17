@@ -8,6 +8,10 @@ Ce qui change pour vous d'une version à l'autre de Prisma, la plus récente en 
 - Le passage peut courir sur plusieurs sections : ses mesures se comptent dans l'ordre où elles se jouent, comme sur la piste de lecture. Sur la partition, le reste est pâli et un crochet marque chaque bout ; sur la piste, deux poignées se glissent pour l'ajuster.
 - Un saut hors du passage le met en veille, sans le perdre ; il est gardé pour la partition ouverte, et oublié quand vous en ouvrez une autre. Rien n'en va dans le fichier ni dans le lien de partage.
 
+## 0.14.2 — 17 décembre 2026
+
+- Le lien des outils vers les options du métronome ne laisse plus de travail inutile derrière lui à chaque clic.
+
 ## 0.14.1 — 17 décembre 2026
 
 - Dans Outils › Métronome, un clic sur « Partition › Options › Métronome » vous mène droit aux sons et au volume du métronome ; il continue de battre pendant que vous les réglez.
